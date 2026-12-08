@@ -165,7 +165,7 @@ function _createBoardCardFromCard(
     card: card,
     uuid: uuid,
     tick: 0,
-    tags: card.Tags,
+    tags: [...card.Tags],
     HiddenTags: attributes.HiddenTags,
     tier: tier,
     Enchantment: enchantment,
@@ -230,6 +230,8 @@ function createBoardPlayer(
     Shield: 0,
     Burn: 0,
     Poison: 0,
+    Joy: stats.Joy ?? 0,
+    Speed: stats.Speed ?? 0,
     Gold: stats.Gold ?? 0,
     Income: stats.Income ?? 0,
     Hero: "<Hero Name>",
@@ -263,9 +265,16 @@ function createBoardPlayerFromMonsterName(
   Cards: Cards,
   Encounters: EncounterDays,
   name: string,
+  targetDay?: number | string,
 ) {
   for (let i = 0; i < Encounters.data.length; ++i) {
     const day = Encounters.data[i];
+    if (
+      targetDay !== undefined &&
+      !(typeof targetDay === "number" && !Number.isFinite(targetDay)) &&
+      String(day.day) !== String(targetDay)
+    )
+      continue;
     for (let j = 0; j < day.groups.length; ++j) {
       const group = day.groups[j];
       for (let k = 0; k < group.length; ++k) {
@@ -283,7 +292,7 @@ function createBoardPlayerFromMonsterName(
 export const MonsterConfigSchema = z.object({
   type: z.literal("monster"),
   name: z.string(),
-  day: z.number(),
+  day: z.union([z.number(), z.string()]),
 });
 
 // Infer the TypeScript type from the Zod schema
@@ -328,7 +337,12 @@ export function getInitialGameState(
     players: config.map((player) => {
       if (player.type === "monster") {
         if (!player.name) throw new Error("Monster name is required");
-        return createBoardPlayerFromMonsterName(Cards, Encounters, player.name);
+        return createBoardPlayerFromMonsterName(
+          Cards,
+          Encounters,
+          player.name,
+          player.day,
+        );
       } else {
         return createBoardPlayer(
           {

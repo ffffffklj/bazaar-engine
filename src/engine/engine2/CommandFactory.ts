@@ -27,13 +27,14 @@ import { PlayerAttributeNumber } from "./engine2";
 import { GameState, CardLocationID } from "./engine2";
 import { GameEvent } from "./events";
 import { getActionValue } from "./getActionValue";
-import { getCardAttribute } from "./getAttribute";
+import { getCardAttribute, getPlayerAttribute } from "./getAttribute";
 import {
   getTargetPlayers,
   getTargetCards,
   getBoardCardByID,
 } from "./targeting";
 import { unsafeUniformIntDistribution } from "pure-rand/distribution/UnsafeUniformIntDistribution";
+import { resolveCombatRules } from "./combatRules";
 
 function calculateCritical(
   gameState: GameState,
@@ -49,9 +50,7 @@ function calculateCritical(
 
   if (critChance > 0) {
     // Roll for critical hit
-    if (
-      unsafeUniformIntDistribution(0, 100, gameState.randomGen) < critChance
-    ) {
+    if (unsafeUniformIntDistribution(0, 99, gameState.randomGen) < critChance) {
       // Apply additional critical damage modifier if available
       const damageCrit = getCardAttribute(
         gameState,
@@ -498,8 +497,11 @@ const actionTypeToCommandCreation: Record<
         new ModifyPlayerAttributeCommand(
           targetPlayer,
           "Health",
-          "set", // TODO: figure out if this should be set or add
-          healAmount,
+          "set",
+          Math.min(
+            healAmount,
+            getPlayerAttribute(gameState, targetPlayer, "HealthMax"),
+          ),
         ),
       );
     }
@@ -617,6 +619,8 @@ const actionTypeToCommandCreation: Record<
     }
 
     if (freezeAmount === undefined) {
+      if (resolveCombatRules(gameState.combatRules).strict)
+        throw new Error("Freeze amount is undefined");
       console.warn("Freeze amount is undefined");
       return commands;
     }
@@ -666,6 +670,8 @@ const actionTypeToCommandCreation: Record<
     );
 
     if (hasteAmount === undefined) {
+      if (resolveCombatRules(gameState.combatRules).strict)
+        throw new Error("Haste amount is undefined");
       console.warn("Haste amount is undefined");
       return commands;
     }
@@ -1104,13 +1110,31 @@ const actionTypeToCommandCreation: Record<
   ): Command | null {
     throw new Error("Function not implemented.");
   },
-  [ActionType.TActionPlayerJoyApply]: function (
-    _action: AbilityAction,
-    _sourceCardID: CardLocationID,
-    _gameState: GameState,
-    _event: GameEvent,
-  ): Command | null {
-    throw new Error("Function not implemented.");
+  [ActionType.TActionPlayerJoyApply]: (
+    action,
+    sourceCardID,
+    gameState,
+    event,
+  ) => {
+    if (!action.Target) throw new Error("Target is required for joy action");
+    const amount = getCardAttribute(
+      gameState,
+      sourceCardID,
+      AttributeType.JoyApplyAmount,
+    );
+    if (amount === undefined) throw new Error("Joy amount is undefined");
+    const commands = new CommandList();
+    for (const target of getTargetPlayers(
+      gameState,
+      action.Target,
+      sourceCardID,
+      event,
+    )) {
+      commands.addCommand(
+        new ModifyPlayerAttributeCommand(target, "Joy", "add", amount),
+      );
+    }
+    return commands;
   },
   [ActionType.TAuraActionCardModifyAttribute]: function (
     _action: AbilityAction,
@@ -1140,6 +1164,18 @@ export class CommandFactory {
     gameState: GameState,
     event: GameEvent,
   ): Command | null {
+    if (
+      resolveCombatRules(gameState.combatRules).strict &&
+      [
+        ActionType.TActionCardDestroy,
+        ActionType.TActionGameSpawnCards,
+        ActionType.TActionCardEnchantRandom,
+      ].includes(action.$type)
+    ) {
+      throw new Error(
+        `Unsupported combat action: ${action.$type}; exact lifecycle/resolution is not implemented`,
+      );
+    }
     const commandCreation = actionTypeToCommandCreation[action.$type];
     if (!commandCreation) {
       throw new Error(

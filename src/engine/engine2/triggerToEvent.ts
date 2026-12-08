@@ -17,6 +17,7 @@ import {
   CardPerformedShieldEvent,
   CardPerformedSlowEvent,
   CardReloadedEvent,
+  CardPerformedReloadEvent,
   GameEndedEvent,
   GameFightStartedEvent,
   PlayerAttributeChangedEvent,
@@ -43,7 +44,7 @@ function createTriggerToEventMap(): Record<
     TTriggerOnCardPerformedOverHeal: PlayerOverhealedEvent,
     TTriggerOnCardPerformedShield: CardPerformedShieldEvent,
     TTriggerOnCardReloaded: CardReloadedEvent,
-    TTriggerOnCardPerformedReload: CardReloadedEvent, // TODO: assume these two reload events are the same for now
+    TTriggerOnCardPerformedReload: CardPerformedReloadEvent,
     TTriggerOnCardPerformedRegen: CardPerformedRegenEvent,
 
     // Player events

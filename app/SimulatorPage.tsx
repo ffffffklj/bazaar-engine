@@ -316,7 +316,7 @@ const BattleSpeedSelector = memo(function BattleSpeedSelector() {
 });
 
 function encounterSelectionName(encounter: {
-  day: number;
+  day: number | string;
   name: string;
 }): string {
   if (typeof encounter.day === "number") {

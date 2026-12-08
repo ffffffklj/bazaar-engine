@@ -16,6 +16,11 @@ import {
 } from "./commands";
 import { getBoardCardByID } from "./targeting";
 import { CARD_INTERNAL_TICK_RATE } from "./constants";
+import {
+  calculateCooldownAdvance,
+  resolveCombatRules,
+  roundHalfToEven,
+} from "./combatRules";
 
 // Priority order mapping for sorting
 const priorityOrder = {
@@ -67,6 +72,81 @@ export class EventBus {
   > = new Map();
   private gameState: GameState;
   private unifiedLog: Array<LogEntry> = [];
+  private loggingEnabled = true;
+  private maxLogEntries = Infinity;
+  private droppedLogEntries = 0;
+  private eventCounts: Record<string, number> = {};
+  private commandCounts: Record<string, number> = {};
+  private pendingEffects: Array<{
+    key: string;
+    priority: Priority;
+    execute: () => void;
+  }> = [];
+  private effectGroups = new Map<
+    string,
+    {
+      priority: Priority;
+      readyAt: number;
+      actions: Array<() => void>;
+    }
+  >();
+
+  enqueueEffect(key: string, priority: Priority, execute: () => void): void {
+    this.pendingEffects.push({ key, priority, execute });
+  }
+
+  processEffects(): void {
+    const rules = resolveCombatRules(this.gameState.combatRules);
+    const groups = [...this.effectGroups.values()].sort(
+      (first, second) =>
+        priorityOrder[first.priority] - priorityOrder[second.priority],
+    );
+    for (const group of groups) {
+      if (group.readyAt <= this.gameState.tick && group.actions.length > 0) {
+        group.actions.shift()!();
+        group.readyAt = this.gameState.tick + rules.effectRepeatDelayMs;
+      }
+    }
+    const pending = this.pendingEffects;
+    this.pendingEffects = [];
+    for (const effect of pending) {
+      let group = this.effectGroups.get(effect.key);
+      if (!group) {
+        group = {
+          priority: effect.priority,
+          readyAt: this.gameState.tick + rules.tickMs,
+          actions: [],
+        };
+        this.effectGroups.set(effect.key, group);
+      }
+      group.actions.push(effect.execute);
+    }
+  }
+
+  configureLogging(enabled: boolean, maxEntries: number = Infinity): void {
+    if (maxEntries < 0 || Number.isNaN(maxEntries)) {
+      throw new RangeError("maxEntries must be non-negative");
+    }
+    this.loggingEnabled = enabled;
+    this.maxLogEntries = maxEntries;
+    this.unifiedLog = [];
+    this.droppedLogEntries = 0;
+  }
+
+  getStats() {
+    return {
+      events: { ...this.eventCounts },
+      commands: { ...this.commandCounts },
+      droppedLogEntries: this.droppedLogEntries,
+    };
+  }
+
+  private canLog(): boolean {
+    if (!this.loggingEnabled) return false;
+    if (this.unifiedLog.length < this.maxLogEntries) return true;
+    this.droppedLogEntries++;
+    return false;
+  }
 
   constructor(gameState: GameState) {
     this.gameState = gameState;
@@ -121,22 +201,27 @@ export class EventBus {
     const step = this.gameState.step;
 
     // Add to unified log
-    this.unifiedLog.push({
-      type: "event",
-      name: event.type,
-      description: event.getDescription(),
-      data: event as unknown as Record<string, unknown>,
-      timestamp: Date.now(),
-      step: step,
-    });
+    this.eventCounts[event.type] = (this.eventCounts[event.type] ?? 0) + 1;
+    if (this.canLog())
+      this.unifiedLog.push({
+        type: "event",
+        name: event.type,
+        description: event.getDescription(),
+        data: event as unknown as Record<string, unknown>,
+        timestamp: Date.now(),
+        simulationTime: this.gameState.tick,
+        step: step,
+      });
 
     if (eventListeners) {
+      const eligibleListeners = [...eventListeners].filter(
+        (listener) =>
+          !listener.tester || listener.tester(this.gameState, event),
+      );
       // Execute handlers in priority order (already sorted)
-      for (const listener of eventListeners) {
-        // Only call handler if there's no test function or if the test function returns true
-        if (!listener.tester || listener.tester(this.gameState, event)) {
-          (listener.handler as EventHandler<T>)(this.gameState, event);
-        }
+      for (const listener of eligibleListeners) {
+        if (!this.listeners.get(eventClass)?.includes(listener)) continue;
+        (listener.handler as EventHandler<T>)(this.gameState, event);
       }
     }
   }
@@ -185,15 +270,19 @@ export class EventBus {
    * Add a command entry to the unified log
    */
   addCommandToLog(command: Commands.Command): void {
-    this.unifiedLog.push({
-      type: "command",
-      name: command.constructor.name,
-      description:
-        command.toLogString?.() || `${command.constructor.name} executed`,
-      data: this.getCommandParams(command),
-      timestamp: Date.now(),
-      step: this.gameState.step,
-    });
+    const name = command.constructor.name;
+    this.commandCounts[name] = (this.commandCounts[name] ?? 0) + 1;
+    if (this.canLog())
+      this.unifiedLog.push({
+        type: "command",
+        name: command.constructor.name,
+        description:
+          command.toLogString?.() || `${command.constructor.name} executed`,
+        data: this.getCommandParams(command),
+        timestamp: Date.now(),
+        step: this.gameState.step,
+        simulationTime: this.gameState.tick,
+      });
   }
 
   /**
@@ -294,6 +383,8 @@ export function setupEventHandlers(gameState: GameState): void {
 function handleGameTick(gameState: GameState): void {
   // Take a snapshot of the current attributes at the start of the tick
   new SnapshotAttributesCommand().execute(gameState);
+  const rules = resolveCombatRules(gameState.combatRules);
+  if (rules.deferredEffects) processCardCooldowns(gameState);
 
   // Process poison and regen on 1000 tick intervals
   if (gameState.tick % 1000 === 0) {
@@ -317,7 +408,7 @@ function handleGameTick(gameState: GameState): void {
   gameState.eventBus.addCommandToLog(
     new Commands.SystemCommand("Process card cooldowns"),
   );
-  processCardCooldowns(gameState);
+  if (!rules.deferredEffects) processCardCooldowns(gameState);
 
   // Process sandstorm damage
   const sandstormTick = gameState.tick - gameState.sandstormStartTick;
@@ -327,6 +418,8 @@ function handleGameTick(gameState: GameState): void {
     );
     processSandstorm(gameState);
   }
+
+  gameState.eventBus.processEffects();
 
   // Check for player deaths
   checkPlayerDeaths(gameState);
@@ -350,13 +443,10 @@ export function processPoisonAndRegen(gameState: GameState): void {
         ),
       );
 
-      new Commands.DamagePlayerCommand(
-        [playerID],
-        poison,
-        null, // System-caused damage
-      ).execute(gameState);
+      Commands.applyPlayerDamage(gameState, playerID, poison, "poison");
     }
-
+  });
+  gameState.players.forEach((player, playerID) => {
     // Process health regen
     const healthRegen = getPlayerAttribute(gameState, playerID, "HealthRegen");
     if (healthRegen > 0) {
@@ -390,40 +480,10 @@ export function processBurn(gameState: GameState): void {
   gameState.players.forEach((player, playerID) => {
     const burn = getPlayerAttribute(gameState, playerID, "Burn");
     if (burn > 0) {
-      let burnDamage = burn;
-
-      // If player has shield, shield counts as 2x the health / halves burn damage
-      const shield = getPlayerAttribute(gameState, playerID, "Shield");
-      const nextShield = Math.max(0, shield - burnDamage / 2);
-      const shieldDiff = shield - nextShield;
-
-      if (nextShield > 0) {
-        new Commands.ModifyPlayerAttributeCommand(
-          playerID,
-          "Shield",
-          "subtract",
-          shieldDiff,
-        ).execute(gameState);
-      } else {
-        burnDamage = burnDamage - shield * 2;
-        new Commands.ModifyPlayerAttributeCommand(
-          playerID,
-          "Shield",
-          "subtract",
-          shield,
-        ).execute(gameState);
-        new Commands.ModifyPlayerAttributeCommand(
-          playerID,
-          "Health",
-          "subtract",
-          burnDamage,
-        ).execute(gameState);
-      }
+      Commands.applyPlayerDamage(gameState, playerID, burn, "burn");
       // Log burn damage
       gameState.eventBus.addCommandToLog(
-        new Commands.SystemCommand(
-          `Player ${playerID} burned for ${burnDamage}`,
-        ),
+        new Commands.SystemCommand(`Player ${playerID} burned for ${burn}`),
       );
 
       new Commands.ModifyPlayerAttributeCommand(
@@ -449,7 +509,17 @@ function processCardCooldowns(gameState: GameState): void {
     const boardCards = [...player.board];
 
     boardCards.forEach((card, cardID) => {
-      processCard(gameState, playerID, cardID, card, processedCardUUIDs);
+      const currentIndex = player.board.findIndex(
+        (candidate) => candidate.uuid === card.uuid,
+      );
+      if (currentIndex >= 0)
+        processCard(
+          gameState,
+          playerID,
+          currentIndex,
+          card,
+          processedCardUUIDs,
+        );
     });
   });
 
@@ -493,11 +563,6 @@ function processCard(
     return false;
   }
 
-  // Skip cards without cooldown
-  if (card.CooldownMax === undefined || card.CooldownMax === 0) {
-    return false;
-  }
-
   // Add to processed set
   processedCardUUIDs.add(card.uuid);
 
@@ -513,15 +578,34 @@ function processCard(
   }
 
   // Process status effects (freeze, slow, haste)
-  let tickRate = 100; // TICK_RATE
+  const rules = resolveCombatRules(gameState.combatRules);
+  let tickRate = rules.tickMs as number;
+  if (rules.expireStatusesBeforeCooldown) {
+    for (const attribute of [
+      AttributeType.Haste,
+      AttributeType.Slow,
+      AttributeType.Freeze,
+    ]) {
+      const duration = getCardAttribute(gameState, locationID, attribute) ?? 0;
+      if (duration > 0)
+        new ModifyCardAttributeCommand(
+          locationID,
+          attribute,
+          Math.min(duration, rules.tickMs),
+          "subtract",
+        ).execute(gameState);
+    }
+  }
+  if (card.CooldownMax === undefined || card.CooldownMax === 0) return true;
 
   // Check if card is frozen
   const freeze = getCardAttribute(gameState, locationID, AttributeType.Freeze);
   if (freeze && freeze > 0) {
+    if (rules.expireStatusesBeforeCooldown) return true;
     new ModifyCardAttributeCommand(
       locationID,
       AttributeType.Freeze,
-      Math.min(freeze, 100), // Don't subtract more than we have
+      Math.min(freeze, rules.tickMs),
       "subtract",
     ).execute(gameState);
     return true; // Card was processed, but skip tick increment if frozen
@@ -531,12 +615,13 @@ function processCard(
   const slow = getCardAttribute(gameState, locationID, AttributeType.Slow);
   if (slow && slow > 0) {
     // Reduce slow counter - use subtract instead of set
-    new ModifyCardAttributeCommand(
-      locationID,
-      AttributeType.Slow,
-      Math.min(slow, 100), // Don't subtract more than we have
-      "subtract",
-    ).execute(gameState);
+    if (!rules.expireStatusesBeforeCooldown)
+      new ModifyCardAttributeCommand(
+        locationID,
+        AttributeType.Slow,
+        Math.min(slow, rules.tickMs),
+        "subtract",
+      ).execute(gameState);
     tickRate /= 2;
   }
 
@@ -544,12 +629,13 @@ function processCard(
   const haste = getCardAttribute(gameState, locationID, AttributeType.Haste);
   if (haste && haste > 0) {
     // Reduce haste counter - use subtract instead of set
-    new ModifyCardAttributeCommand(
-      locationID,
-      AttributeType.Haste,
-      Math.min(haste, 100), // Don't subtract more than we have
-      "subtract",
-    ).execute(gameState);
+    if (!rules.expireStatusesBeforeCooldown)
+      new ModifyCardAttributeCommand(
+        locationID,
+        AttributeType.Haste,
+        Math.min(haste, rules.tickMs),
+        "subtract",
+      ).execute(gameState);
     tickRate *= 2;
   }
 
@@ -568,6 +654,25 @@ function processCard(
   if (cooldownMax === 0) {
     throw new Error("getCardAttribtue CooldownMax returned 0");
   }
+  if (rules.cooldownStepLimit !== null) {
+    tickRate = calculateCooldownAdvance(
+      {
+        cooldown: cooldownMax,
+        haste: haste ?? 0,
+        slow: slow ?? 0,
+        freeze: freeze ?? 0,
+        speed:
+          getPlayerAttribute(gameState, playerID, "Speed") +
+          (getCardAttribute(gameState, locationID, AttributeType.Speed) ?? 0) -
+          (getCardAttribute(
+            gameState,
+            locationID,
+            AttributeType.OppositeSpeed,
+          ) ?? 0),
+      },
+      rules,
+    );
+  }
 
   // For non-AttributeType values, access directly or from draft/snapshot
   let currentTick = 0;
@@ -584,6 +689,15 @@ function processCard(
 
   // Stop gaining tick if card has no ammo
   const ammo = getCardAttribute(gameState, locationID, AttributeType.Ammo);
+  const ammoMax = getCardAttribute(
+    gameState,
+    locationID,
+    AttributeType.AmmoMax,
+  );
+  if (rules.deferredEffects && ammoMax && (ammo ?? 0) <= 0) {
+    new ModifyCardAttributeCommand(locationID, "tick", 0).execute(gameState);
+    return true;
+  }
   if (ammo !== undefined && ammo <= 0) {
     // Cap at cooldownMax if no ammo
     const tickToReachMax = Math.max(0, cooldownMax - currentTick);
@@ -619,12 +733,14 @@ function processCard(
           location: "board",
         });
         for (let i = 0; i < multicast - 1; i++) {
-          card.internalCommandQueue.push(new FireCardCommand(locationID));
+          card.internalCommandQueue.push(
+            new FireCardCommand(locationID, card.uuid),
+          );
         }
       }
 
       // Reduce ammo if needed
-      if (ammoMax) {
+      if (ammoMax && !rules.deferredEffects) {
         // Use subtract instead of set
         new ModifyCardAttributeCommand(
           locationID,
@@ -634,7 +750,9 @@ function processCard(
         ).execute(gameState);
       }
 
-      card.internalCommandQueue.push(new FireCardCommand(locationID));
+      card.internalCommandQueue.push(
+        new FireCardCommand(locationID, card.uuid),
+      );
 
       if ("CooldownMax" in card) {
         // Reset the card's tick if it has a cooldown
@@ -642,8 +760,8 @@ function processCard(
         new Commands.ModifyCardAttributeCommand(
           locationID,
           "tick",
-          cooldownMax,
-          "subtract",
+          rules.deferredEffects ? 0 : cooldownMax,
+          rules.deferredEffects ? "set" : "subtract",
         ).execute(gameState);
       }
     }
@@ -651,7 +769,7 @@ function processCard(
 
   // Pop a command from the queue given the internalTick is >= than
   if (card.internalCommandQueueCooldown > 0) {
-    card.internalCommandQueueCooldown -= 100;
+    card.internalCommandQueueCooldown -= rules.tickMs;
   }
   if (card.internalCommandQueueCooldown <= 0) {
     const command = card.internalCommandQueue.shift();
@@ -671,6 +789,41 @@ function processSandstorm(gameState: GameState): void {
   // Sandstorm implementation
   const sandstormTick = gameState.tick - gameState.sandstormStartTick;
   if (sandstormTick < 0) return;
+  const rules = resolveCombatRules(gameState.combatRules);
+  if (rules.sandstorm) {
+    const stormRules = rules.sandstorm;
+    const strike = (damage: number) => {
+      gameState.players.forEach((_player, playerID) => {
+        new Commands.DamagePlayerCommand(
+          [playerID],
+          roundHalfToEven(damage),
+          null,
+          "sandstorm",
+        ).execute(gameState);
+      });
+    };
+    if (!gameState.sandstormState) {
+      gameState.sandstormState = {
+        damage: stormRules.baseDamage,
+        interval: stormRules.baseIntervalMs - stormRules.intervalDecrementMs,
+        elapsed: 0,
+      };
+      strike(stormRules.baseDamage);
+    }
+    const storm = gameState.sandstormState;
+    storm.elapsed += rules.tickMs;
+    if (storm.elapsed >= storm.interval) {
+      strike(storm.damage);
+      if (storm.interval > stormRules.minimumIntervalMs) {
+        storm.interval -= stormRules.intervalDecrementMs;
+      }
+      if (storm.interval <= stormRules.minimumIntervalMs) {
+        storm.damage += stormRules.damageIncrement;
+      }
+      storm.elapsed = 0;
+    }
+    return;
+  }
 
   // Calculate sandstorm damage based on ticks
   // Start at 1 damage
@@ -703,6 +856,7 @@ function processSandstorm(gameState: GameState): void {
         [playerID],
         sandstormDamage,
         null, // System-caused damage
+        "sandstorm",
       ).execute(gameState);
     });
   }
@@ -711,55 +865,39 @@ function processSandstorm(gameState: GameState): void {
 /**
  * Check for player deaths
  */
-function checkPlayerDeaths(gameState: GameState): void {
-  let isPlaying = true;
+export function checkPlayerDeaths(gameState: GameState): void {
+  if (!gameState.isPlaying) return;
   const eventBus = gameState.eventBus;
-
-  gameState.players.forEach((player, playerID) => {
-    if (getPlayerAttribute(gameState, playerID, "Health") <= 0) {
-      isPlaying = false;
-
-      // Log player death
-      eventBus.addCommandToLog(
-        new Commands.SystemCommand(`Player ${playerID} has died`),
-      );
-
+  const rules = resolveCombatRules(gameState.combatRules);
+  const processed = (gameState.deathTriggersProcessed ??= new Set());
+  const order = rules.deathOrder === "opponent-first" ? [1, 0] : [0, 1];
+  const dead = (playerID: number) =>
+    getPlayerAttribute(gameState, playerID, "Health") <= 0;
+  for (const playerID of order) {
+    if (dead(playerID) && !processed.has(playerID)) {
+      processed.add(playerID);
+      new Commands.ModifyPlayerAttributeCommand(
+        playerID,
+        "Health",
+        "set",
+        0,
+      ).execute(gameState);
       eventBus.emit(new PlayerDiedEvent(playerID));
     }
-  });
-
-  gameState.isPlaying = isPlaying;
-
-  // Determine winner
-  if (
-    getPlayerAttribute(gameState, 0, "Health") <= 0 &&
-    getPlayerAttribute(gameState, 1, "Health") <= 0
-  ) {
-    gameState.winner = "Draw";
-
-    // Log game end
-    eventBus.addCommandToLog(
-      new Commands.SystemCommand("Game ended in a draw"),
-    );
-
-    eventBus.emit(new GameEndedEvent("Draw"));
-  } else if (getPlayerAttribute(gameState, 0, "Health") <= 0) {
-    gameState.winner = "Player";
-
-    // Log game end
-    eventBus.addCommandToLog(
-      new Commands.SystemCommand("Game ended - Player wins"),
-    );
-
-    eventBus.emit(new GameEndedEvent("Player"));
-  } else if (getPlayerAttribute(gameState, 1, "Health") <= 0) {
-    gameState.winner = "Enemy";
-
-    // Log game end
-    eventBus.addCommandToLog(
-      new Commands.SystemCommand("Game ended - Enemy wins"),
-    );
-
-    eventBus.emit(new GameEndedEvent("Enemy"));
+    if (rules.deathOrder === "opponent-first" && dead(playerID)) {
+      gameState.winner = playerID === 0 ? "Player" : "Enemy";
+      break;
+    }
   }
+  if (!gameState.winner) {
+    if (dead(0) && dead(1)) gameState.winner = "Draw";
+    else if (dead(0)) gameState.winner = "Player";
+    else if (dead(1)) gameState.winner = "Enemy";
+  }
+  if (!gameState.winner) return;
+  gameState.isPlaying = false;
+  eventBus.addCommandToLog(
+    new Commands.SystemCommand(`Game ended - ${gameState.winner}`),
+  );
+  eventBus.emit(new GameEndedEvent(gameState.winner));
 }

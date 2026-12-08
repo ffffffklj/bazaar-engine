@@ -13,6 +13,7 @@ import {
   processBurn,
   processPoisonAndRegen,
   setupEventHandlers,
+  checkPlayerDeaths,
 } from "./eventBus";
 import { GameFightStartedEvent, GameTickEvent } from "./events";
 import {
@@ -22,6 +23,7 @@ import {
 } from "./commands";
 import { RandomGenerator } from "pure-rand/types/RandomGenerator";
 import { Hero, Tier } from "@/types/shared";
+import { CombatRules, resolveCombatRules } from "./combatRules";
 
 /**
  * Represents a unique identifier for a card in any location (board or stash)
@@ -66,6 +68,7 @@ export interface CommandLogEntry {
  * Unified log entry for both commands and events
  */
 export interface LogEntry {
+  simulationTime?: number;
   type: "command" | "event";
   name: string;
   description: string;
@@ -129,6 +132,8 @@ export type PlayerAttributeSnapshot = {
   Shield?: number;
   Burn?: number;
   Poison?: number;
+  Joy?: number;
+  Speed?: number;
   Gold?: number;
   Income?: number;
 };
@@ -140,6 +145,8 @@ export interface Player {
   Shield: number;
   Burn: number;
   Poison: number;
+  Joy: number;
+  Speed: number;
   Gold: number;
   Income: number;
   Hero: Hero | (string & {});
@@ -153,6 +160,9 @@ export interface Player {
  * Extended GameState that includes EventBus
  */
 export interface GameState {
+  combatRules?: Partial<CombatRules>;
+  deathTriggersProcessed?: Set<number>;
+  sandstormState?: { damage: number; interval: number; elapsed: number };
   tick: number;
   step: number;
   isPlaying: boolean;
@@ -175,14 +185,17 @@ export interface GameState {
  */
 export class Engine2 {
   private gameState: GameState;
+  private fightStarted: boolean;
 
   constructor(initialGameState: GameState) {
+    this.fightStarted = initialGameState.tick > 0;
     // Create EventBus with reference to gameState
     const eventBus = new EventBus({} as GameState); // Temporary until gameState is created
 
     // Create a new GameState with EventBus
     this.gameState = {
       ...initialGameState,
+      combatRules: resolveCombatRules(initialGameState.combatRules),
       eventBus,
       step: 0,
       isTickSnapshotted: false,
@@ -202,33 +215,55 @@ export class Engine2 {
     this.gameState.eventBus.emit(new GameTickEvent());
   }
 
+  private beginFight(): void {
+    if (this.fightStarted) return;
+    this.fightStarted = true;
+    new SnapshotAttributesCommand().execute(this.gameState);
+    this.gameState.eventBus.emit(new GameFightStartedEvent());
+    if (resolveCombatRules(this.gameState.combatRules).deferredEffects) {
+      this.processTick();
+      return;
+    }
+    new ApplyAttributeDraftsCommand().execute(this.gameState);
+    processPoisonAndRegen(this.gameState);
+    processBurn(this.gameState);
+    checkPlayerDeaths(this.gameState);
+    new ApplyAttributeDraftsCommand().execute(this.gameState);
+  }
+
+  advance(ticks: number = 1): GameState {
+    if (!Number.isSafeInteger(ticks) || ticks < 0) {
+      throw new RangeError("ticks must be a non-negative safe integer");
+    }
+    this.beginFight();
+    for (let tick = 0; tick < ticks && this.gameState.isPlaying; tick++) {
+      this.gameState.step++;
+      this.gameState.tick += resolveCombatRules(
+        this.gameState.combatRules,
+      ).tickMs;
+      this.processTick();
+    }
+    return this.gameState;
+  }
+
+  runFinal(maxSteps: number = 10000): GameState {
+    return this.advance(maxSteps);
+  }
+
   /**
    * Run the game for a specified number of steps
    */
   run(maxSteps: number = 10000): GameState[] {
-    // Hacky fix for start of fight viper 0 tick poison damage
-    if (this.gameState.tick === 0) {
-      //snapshot attributes
-      new SnapshotAttributesCommand().execute(this.gameState);
-      this.gameState.eventBus.emit(new GameFightStartedEvent());
-      // apply attribute drafts
-      new ApplyAttributeDraftsCommand().execute(this.gameState);
-
-      // process poison regen burn
-      processPoisonAndRegen(this.gameState);
-      processBurn(this.gameState);
-      // apply attribute drafts
-      new ApplyAttributeDraftsCommand().execute(this.gameState);
+    if (!Number.isSafeInteger(maxSteps) || maxSteps < 0) {
+      throw new RangeError("maxSteps must be a non-negative safe integer");
     }
+    this.beginFight();
 
     const steps: GameState[] = [this.createGameStateCopy()];
 
     try {
-      for (let i = 0; i < maxSteps; i++) {
-        // Process a tick
-        this.gameState.step++;
-        this.gameState.tick += 100;
-        this.processTick();
+      for (let i = 0; i < maxSteps && this.gameState.isPlaying; i++) {
+        this.advance();
 
         // Create a step copy with the current step index
         const stepCopy = this.createGameStateCopy();

@@ -156,6 +156,8 @@ export enum AttributeType {
   Income = "Income",
   Joy = "Joy",
   JoyApplyAmount = "JoyApplyAmount",
+  Speed = "Speed",
+  OppositeSpeed = "OppositeSpeed",
   Level = "Level",
   Lifesteal = "Lifesteal",
   Multicast = "Multicast",

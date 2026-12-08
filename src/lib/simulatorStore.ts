@@ -112,7 +112,7 @@ const initialMonster: MonsterConfig = {
 };
 
 // Helper function to find monster in encounters data
-function findMonsterInEncounters(monsterName: string, day: number) {
+function findMonsterInEncounters(monsterName: string, day: number | string) {
   // Find monster by both name and day to handle monsters with the same name across days
   for (const encounterDay of EncounterData.data) {
     // Check if this is the correct day

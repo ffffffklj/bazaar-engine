@@ -30,17 +30,20 @@ import {
   CardDisabledEvent,
   CardReloadedEvent,
   CardPerformedReloadEvent,
+  PlayerDiedEvent,
 } from "./events";
 import { GameEvent } from "./events";
 import { getBoardCardByID } from "./targeting";
 import { PLAYER_PLAYER_IDX } from "@/lib/constants";
-import { genCardsAndEncounters } from "@/lib/Data";
+import cardsData from "../../../public/json/cards.json";
+import type { Cards as CardCatalog } from "../../types/cardTypes";
 import { createTriggerCheck } from "./createTriggerCheck";
 import { triggerToEvent } from "./triggerToEvent";
 import { createPrerequisitesCheck } from "./prereq";
 import { CommandFactory } from "./CommandFactory";
+import { resolveCombatRules, roundHalfToEven } from "./combatRules";
 
-const { Cards } = await genCardsAndEncounters();
+const Cards = cardsData as unknown as CardCatalog;
 
 /**
  * Helper function to convert player index to readable name
@@ -92,33 +95,78 @@ export class RegisterCardEventsCommand implements Command {
 
   execute(gameState: GameState): void {
     const card = getBoardCardByID(gameState, this.locationID);
+    const boundLocation = { ...this.locationID };
+    const resolveLocation = (state: GameState): boolean => {
+      const cardIdx = state.players[boundLocation.playerIdx][
+        boundLocation.location
+      ].findIndex((candidate) => candidate.uuid === card.uuid);
+      if (cardIdx < 0 || card.isDisabled) return false;
+      boundLocation.cardIdx = cardIdx;
+      return true;
+    };
+    const firedAbilities = Object.values(card.Abilities).filter(
+      (ability) => ability.Trigger.$type === "TTriggerOnCardFired",
+    );
     Object.values(card.Abilities).forEach((ability: Ability) => {
       const eventClass = triggerToEvent(ability.Trigger);
-      const triggerCheck = createTriggerCheck(ability, this.locationID);
+      const triggerCheck = createTriggerCheck(ability, boundLocation);
       const prerequisiteCheck = createPrerequisitesCheck(
         ability,
-        this.locationID,
+        boundLocation,
       );
 
       // Create a combined test function that checks both prerequisites and trigger conditions
       const shouldReceiveEvent = (gs: GameState, event: GameEvent): boolean => {
-        return prerequisiteCheck(gs, event) && triggerCheck(gs, event);
+        return (
+          resolveLocation(gs) &&
+          prerequisiteCheck(gs, event) &&
+          triggerCheck(gs, event)
+        );
       };
 
       const eventHandler = (gs: GameState, event: GameEvent): void => {
-        const command = CommandFactory.createFromAction(
-          ability.Action,
-          this.locationID,
-          gs,
-          event,
-        );
-        if (command) {
-          // Log the command before execution
-          gs.eventBus.addCommandToLog(command);
+        const execute = () => {
+          if (!resolveLocation(gs)) return;
+          const command = CommandFactory.createFromAction(
+            ability.Action,
+            { ...boundLocation },
+            gs,
+            event,
+          );
+          if (command) {
+            // Log the command before execution
+            gs.eventBus.addCommandToLog(command);
 
-          // Execute the command
-          command.execute(gs);
-        }
+            // Execute the command
+            command.execute(gs);
+          }
+          if (
+            resolveCombatRules(gs.combatRules).deferredEffects &&
+            event instanceof CardFiredEvent &&
+            firedAbilities.at(-1) === ability
+          ) {
+            const source = { ...boundLocation };
+            const ammoMax = getCardAttribute(gs, source, AttributeType.AmmoMax);
+            if (ammoMax)
+              new ModifyCardAttributeCommand(
+                source,
+                AttributeType.Ammo,
+                1,
+                "subtract",
+              ).execute(gs);
+            gs.eventBus.emit(new CardItemUsedEvent(source));
+          }
+        };
+        if (
+          resolveCombatRules(gs.combatRules).deferredEffects &&
+          !(event instanceof PlayerDiedEvent)
+        ) {
+          gs.eventBus.enqueueEffect(
+            `${card.uuid}:${ability.Id}`,
+            ability.Priority || Priority.Medium,
+            execute,
+          );
+        } else execute();
       };
 
       // Register the event handler with the ability's priority and test function
@@ -376,8 +424,11 @@ export class ModifyPlayerAttributeCommand implements Command {
       case "add":
         newValue = currentValue + this.value;
         // Cap at max health
-        if (this.attribute === "Health" && newValue > player.HealthMax) {
-          newValue = player.HealthMax;
+        if (this.attribute === "Health") {
+          newValue = Math.min(
+            newValue,
+            getPlayerAttribute(gameState, this.playerIdx, "HealthMax"),
+          );
         }
         break;
       case "subtract":
@@ -391,10 +442,17 @@ export class ModifyPlayerAttributeCommand implements Command {
             this.attribute === "Shield" ||
             this.attribute === "Burn" ||
             this.attribute === "Poison" ||
+            this.attribute === "Joy" ||
             this.attribute === "Gold" ||
             this.attribute === "Income")
         ) {
           newValue = 0;
+        }
+        if (
+          this.attribute === "Health" &&
+          resolveCombatRules(gameState.combatRules).allowNegativeHealth
+        ) {
+          newValue = currentValue - this.value;
         }
         break;
       case "multiply":
@@ -438,45 +496,67 @@ export class ModifyPlayerAttributeCommand implements Command {
  *
  * Can have null source as Sandstorm damage is not from a card
  */
+export type DamageKind = "weapon" | "poison" | "burn" | "sandstorm";
+
+export function applyPlayerDamage(
+  gameState: GameState,
+  targetPlayerIdx: number,
+  amount: number,
+  kind: DamageKind,
+): void {
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new RangeError("Damage must be finite and non-negative");
+  }
+  const rules = resolveCombatRules(gameState.combatRules);
+  let remaining = rules.roundDamage ? roundHalfToEven(amount) : amount;
+  if (kind !== "poison") {
+    const shield = getPlayerAttribute(gameState, targetPlayerIdx, "Shield");
+    const multiplier = kind === "burn" ? rules.burnShieldMultiplier : 1;
+    const shieldDamage = Math.min(shield, remaining / multiplier);
+    new ModifyPlayerAttributeCommand(
+      targetPlayerIdx,
+      "Shield",
+      "subtract",
+      kind === "sandstorm" && remaining === 0 && rules.zeroSandstormClearsShield
+        ? shield
+        : shieldDamage,
+    ).execute(gameState);
+    remaining -= shieldDamage * multiplier;
+  }
+  if (remaining > 0) {
+    const joy = getPlayerAttribute(gameState, targetPlayerIdx, "Joy");
+    const joyDamage = Math.min(joy, remaining);
+    new ModifyPlayerAttributeCommand(
+      targetPlayerIdx,
+      "Joy",
+      "subtract",
+      joyDamage,
+    ).execute(gameState);
+    remaining -= joyDamage;
+  }
+  if (remaining > 0) {
+    new ModifyPlayerAttributeCommand(
+      targetPlayerIdx,
+      "Health",
+      "subtract",
+      remaining,
+    ).execute(gameState);
+  }
+}
+
 export class DamagePlayerCommand implements Command {
   constructor(
     private targetPlayerIdxs: number[],
     private amount: number,
     private sourceCardID: CardLocationID | null,
+    private kind: DamageKind = "weapon",
   ) {}
 
   execute(gameState: GameState): void {
     const damagedPlayers: number[] = [];
 
     this.targetPlayerIdxs.forEach((targetPlayerIdx) => {
-      const targetPlayerShield = getPlayerAttribute(
-        gameState,
-        targetPlayerIdx,
-        "Shield",
-      );
-
-      if (targetPlayerShield >= this.amount) {
-        new ModifyPlayerAttributeCommand(
-          targetPlayerIdx,
-          "Shield",
-          "subtract",
-          this.amount,
-        ).execute(gameState);
-      } else {
-        const remainingDamage = this.amount - targetPlayerShield;
-        new ModifyPlayerAttributeCommand(
-          targetPlayerIdx,
-          "Shield",
-          "subtract",
-          targetPlayerShield,
-        ).execute(gameState);
-        new ModifyPlayerAttributeCommand(
-          targetPlayerIdx,
-          "Health",
-          "subtract",
-          remainingDamage,
-        ).execute(gameState);
-      }
+      applyPlayerDamage(gameState, targetPlayerIdx, this.amount, this.kind);
 
       damagedPlayers.push(targetPlayerIdx);
     });
@@ -578,9 +658,16 @@ export class HealPlayerCommand implements Command {
 
     // Process each target player
     this.targetPlayerIDs.forEach((targetPlayerID) => {
-      const player = gameState.players[targetPlayerID];
-      const currentHealth = player.Health;
-      const maxHealth = player.HealthMax;
+      const currentHealth = getPlayerAttribute(
+        gameState,
+        targetPlayerID,
+        "Health",
+      );
+      const maxHealth = getPlayerAttribute(
+        gameState,
+        targetPlayerID,
+        "HealthMax",
+      );
 
       // Check if player is at max health
       if (currentHealth >= maxHealth) {
@@ -672,14 +759,26 @@ export class ApplyRegenCommand implements Command {
 }
 
 export class FireCardCommand implements Command {
-  constructor(private locationID: CardLocationID) {}
+  constructor(
+    private locationID: CardLocationID,
+    private sourceUuid?: string,
+  ) {}
 
   execute(gameState: GameState): void {
+    if (this.sourceUuid) {
+      const cardIdx = gameState.players[this.locationID.playerIdx][
+        this.locationID.location
+      ].findIndex((card) => card.uuid === this.sourceUuid);
+      if (cardIdx < 0) return;
+      this.locationID = { ...this.locationID, cardIdx };
+    }
     // Emit card fired event
     gameState.eventBus.emit(new CardFiredEvent(this.locationID));
 
     // Emit card:itemused event
-    gameState.eventBus.emit(new CardItemUsedEvent(this.locationID));
+    if (!resolveCombatRules(gameState.combatRules).deferredEffects) {
+      gameState.eventBus.emit(new CardItemUsedEvent(this.locationID));
+    }
   }
 
   toLogString(): string {
@@ -932,6 +1031,8 @@ export class SnapshotAttributesCommand implements Command {
         Shield: player.Shield,
         Burn: player.Burn,
         Poison: player.Poison,
+        Joy: player.Joy,
+        Speed: player.Speed,
         Gold: player.Gold,
         Income: player.Income,
       };
@@ -944,6 +1045,8 @@ export class SnapshotAttributesCommand implements Command {
         Shield: player.Shield,
         Burn: player.Burn,
         Poison: player.Poison,
+        Joy: player.Joy,
+        Speed: player.Speed,
         Gold: player.Gold,
         Income: player.Income,
       };
