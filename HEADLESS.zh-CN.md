@@ -1,95 +1,50 @@
-# Linux 无界面战斗原型
+# 无界面战斗接口
 
-> 战斗结算的一致性改进、参考规则参数与最新验证范围见 `COMBAT_CONFORMANCE.zh-CN.md`。
-> 下文的完整扫描和覆盖表是此前的执行基线，不是本次修改后的规则一致性结论。
+本仓库只维护战斗模拟，不再包含旧 Next.js 网页、浏览器 Worker、React 数据 Hook 或 IndexedDB 缓存。
+正确性证据以 COMBAT_CONFORMANCE.zh-CN.md 为准，历史执行扫描不是规则正确率。
 
-## 已验证的范围
+## 入口
 
-本目录克隆自 `vjeux/bazaar-engine`，原始提交为
-`f309056f7d7f6783702933a20b9b5d6e0e1d3a2f`。
-验证日期：2026-12-08。使用本地历史数据版本 `2.0.0`，不声称对应当前正式游戏补丁。
-
-本机 Linux/x64、Node v22.22.1 已实际运行，无需浏览器、Windows、游戏客户端或 GPU。
-目录含 602 件有效物品、294 个有效技能、90 个怪物遭遇配置；原始卡牌 JSON 中其他记录仍保留以供怪物引用。
-这是战斗引擎，不是完整的商店、事件和天数推进模拟器。
-
-## 一键复现
-
-在 `/mnt/sda/SSAI` 执行：
+在仓库根目录安装依赖后执行：
 
 ```bash
-./run-bazaar.sh demo
-./run-bazaar.sh audit --full
-./run-bazaar.sh report
-./run-bazaar.sh test
+pnpm combat-check
+pnpm demo
+pnpm run audit
+pnpm run audit --full
+pnpm test:verified
+pnpm typecheck
 ```
 
-默认运行 demo。启动器使用工作目录下 `.tools/bin/node`，不会改系统 Node 配置。
-依赖由 `.tools/pnpm/bin/pnpm.cjs` 和仓库锁文件管理。
-批量扫描固定使用 4 个独立子进程，每例墙钟时间限额 4 秒；出错或超时后继续其他案例。
-所有案例得到结果时，扫描命令退出 0；这不表示案例全部成功，必须检查 `summary.json` 中的状态。
-工作进程持续启动失败或扫描结果不完整时退出非 0。
+- combat-check：474 个参考／机制／接口测试，加上 42 场战斗对照；结果位于 artifacts/combat-conformance/。
+- demo：分类演示，输出结果、事件与受限日志，位于 artifacts/demo/。
+- audit：物品、技能、怪物的执行扫描；--full 扩大品级／附魔组合。报错和警告保留，这不是官方一致性验证。
+- pnpm test：全部现有测试，仍保留已知失败；不能以 test:verified 的通过率代替全仓结果。
 
-## 改动与接口
+工作区原有 ../run-bazaar.sh 的 combat-check、demo、audit --full 入口继续有效；report 现在生成当前参考比较，不再输出旧扫描结论。
 
-- `src/headless/catalog.ts`：直接读取本地物品、技能、怪物数据，名称查找和 ID 索引。
-- `src/headless/session.ts`：`BattleSession` 提供 `reset`、`observe`、`advance`、`run`、`snapshot`、`restore`、`fork`。
-- `BattleSpec`：显式种子、双方物品/技能/初始属性、最多 tick 数。每 tick 为 100 毫秒，默认上限 1200 tick，即 120 秒。
-- `observe()`：导出独立的纯数据观测，包括血量、护盾、状态层数、经济属性、物品品级/附魔/标签和有效数值属性；它不是完整内部马尔可夫状态，不含随机数状态、待执行命令队列等。
-- `run()`：返回观测、胜者、`terminated`、`truncated`、事件/命令计数与观测指纹。指纹用于比较相同输入的观测结果，不等同于完整内部状态哈希。
-- `snapshot/restore/fork`：保存初始配置与已推进 tick，再以相同种子重放；不是 O(1) 深拷贝，恢复成本随重放长度增长。需使用相同代码和数据文件。旧引擎浅层回放快照不能当作独立搜索分支。
-- `Engine2.runFinal()`：避免逐 tick 保存历史；支持分段 `advance()`，开战事件只初始化一次。没有更改战斗的时间粒度。
-- `EventBus.configureLogging()`：关闭日志或限制条数，计数仍持续；trace 默认最多 2000 条。
-- 移除命令模块对浏览器数据加载器及顶层 await 的依赖，Node 可以直接加载引擎。
-- 修正物品标签数组共享引用；怪物按名称及天数匹配，兼容 `event` 遭遇和旧调用的 NaN 天数。
+## BattleSession
 
-不提供虚构的 `buy/sell/reroll` 规则；后续可将外部决策层给出的合法棋盘配置交给本接口执行和分支比较。
+实现位于 src/headless/session.ts：
 
-## 本次运行结果
+- BattleSpec 输入双方棋盘、技能、初始属性、随机种子及可选 combatRules。
+- advance(ticks) 按引擎时间步推进，支持分段调用。
+- observe() 返回纯数据观测，包括玩家状态、物品品级／附魔／标签和有效属性；不含随机数状态或待执行队列，不是完整内部状态。
+- run() 返回观测、胜者、terminated、truncated、事件／命令计数和观测指纹；指纹不是完整内部状态哈希。
+- snapshot/restore/fork 保存初始配置和推进位置，以同种子重放；不是常数时间深拷贝，成本随重放长度增长，需要相同代码、数据和规则。
+- EventBus.configureLogging() 可以关闭日志或限制条数，计数继续；日志截断与战斗时间截断不同。
 
-完整机器结果见 `artifacts/audit-full/summary.json` 和逐例 `results.jsonl`，可读汇总见 `artifacts/coverage.md`。
+未指定规则时仍用 UPSTREAM_COMBAT_RULES；参考对照使用 REFERENCE_COMBAT_RULES，本次精简不改变默认规则。
 
-| 范围                          | 总数 | 正常结束 | 报错 |
-| ----------------------------- | ---: | -------: | ---: |
-| 物品 × 可用品级               | 1931 |     1885 |   46 |
-| 物品 × 可用附魔，使用起始品级 | 6203 |     6038 |  165 |
-| 技能 × 可用品级               |  764 |      764 |    0 |
-| 怪物遭遇                      |   90 |       89 |    1 |
-| 机制/品级/附魔/英雄混合演示   |   44 |       43 |    1 |
-| 合计                          | 9032 |     8819 |  213 |
+## 数据与参考来源
 
-完整扫描约 27 秒；无战斗时间截断或子进程超时，有警告的案例 188 个，可能同时报错。
-这是执行覆盖而非规则正确率；并未穷举全部组合和所有触发条件。
-44 个演示包括 7 个英雄/公共物品分类的混合棋盘、Fang 的 4 个品级与 11 种附魔。
-其中存在人为数值覆盖的测试局面，不能当作自然可获得的构筑。
+运行时仍使用 public/json/ 下的 cards.json、monsterEncounterDays.json、ValidItemIds.json、ValidSkillIds.json 四个文件。
+loadCatalog() 提供完整目录与筛选后的物品／技能；旧测试使用的 genCardsAndEncounters() 保留相同筛选语义，只移除浏览器逻辑。
+读取本地数据不依赖网络，不会自动下载或覆盖数据。
 
-### 发现的实际缺口
+DLL 参考结果存放于 src/tests/fixtures/combat-oracle.json，与运行日志分开。重新生成夹具的工具和原始 DLL 仍在工作区旁边的 bazaar-client-analysis/，不打包进本仓库。
 
-- 变形动作 `TActionCardTransform` 缺少命令工厂；部分变形、摧毁、伤害相关触发器不支持。
-- 个别触发源目标缺失、属性未定义、未实现函数会抛错；详情已按异常信息统计。
-- 摧毁暂时调用移除代替，缺失完整摧毁事件链。
-- Life Preserver 低血量演示中致死后没有治疗，复活不能标为已验证支持。
-- 开日升级及开日生成物品在纯战斗中没有触发。服务端决定生成物品的动作本身也有缺失警告。
-- 多重施放无专用事件，但对照案例双方总触发数从 22 增至 44；不应因为没有专用事件便判定未执行。
-- 暴击、吸血、护盾、治疗、再生、灼烧、中毒、减速、加速、冻结、充能、装弹、禁用均有实际事件记录。
+## 历史扫描
 
-### 测试与基线
-
-新增无界面接口测试 16 项全部通过。包括确定性、分段推进、历史/无历史一致性、启动仅一次、重放与独立分支、观测隔离、截断区分、日志限量、非法输入、怪物天数匹配及事件遭遇兼容。
-
-`tsc --noEmit` 通过，输出保存在 `artifacts/typecheck.log`。
-全套测试：3749 通过、32 失败。未修改上游提交在隔离副本中运行：3732 通过、33 失败。
-比较失败测试名称，没有新增失败；上游性能阈值测试此次在修改版通过，但单次运行不证明可靠性能提升。
-上游本身的卡牌动作、tooltip 等失败未被掩盖或改写断言。
-日志为 `artifacts/all-tests.log`、`artifacts/upstream-baseline-tests.log`、`artifacts/headless-tests.log`。
-
-## 结果文件
-
-- `artifacts/demo.log`：每例棋盘、关键事件和结局。
-- `artifacts/demo/results.jsonl`：含限量原生日志的详细数据；`droppedLogEntries` 可检查日志是否截断。
-- `artifacts/audit-full/results.jsonl`：每例配置 ID、状态、数值结果、指纹、计数、警告或异常。
-- `artifacts/audit-full/summary.json`：源码提交、数据 SHA256、分类总数、异常及事件汇总。
-- `artifacts/highlights.log`、`artifacts/coverage.md`：从真实结果抽取的日志片段与覆盖说明。
-
-原生日志中 `Enemy` 为 P0、`Player` 为 P1；时间为模拟时间。
-所有生成结果置于被忽略的 `artifacts/` 下，没有提交到 git。
+旧版曾执行 9032 例，其中 8819 例结束、213 例报错；这只是当时的执行记录，不是当前正确性指标。
+旧产物仍在本机 artifacts/，不作为当前机制状态的依据。旧报告生成器已移除，避免输出“复活尚未发生”等过时结论。

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext", "webworker"],
-    "allowJs": true,
+    "lib": ["esnext"],
+    "types": ["node"],
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
@@ -11,20 +11,11 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "jsxImportSource": "react",
     "allowImportingTsExtensions": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "src/wip_peggy_parser"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts"]
 }
