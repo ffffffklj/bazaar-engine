@@ -1,11 +1,21 @@
 import { createHash } from "node:crypto";
 import { getInitialGameState2 } from "../engine/engine2/engine2Adapter";
-import { Engine2, type GameState } from "../engine/engine2/engine2";
+import {
+  Engine2,
+  type GameState,
+  type RunCounterAttribute,
+  type TransformChoice,
+} from "../engine/engine2/engine2";
 import type { MonsterConfig, PlayerConfig } from "../engine/GameState";
 import { AttributeType } from "../types/cardTypes";
 import { getCardAttribute } from "../engine/engine2/getAttribute";
 import type { Catalog } from "./catalog";
-import type { CombatRules } from "../engine/engine2/combatRules";
+import {
+  CONFIRMED_COMBAT_RULES,
+  type CombatRules,
+} from "../engine/engine2/combatRules";
+import { RUN_COUNTERS } from "../engine/engine2/runCounters";
+import { withOfficialFlyingTemplates } from "../engine/engine2/combatTemplates";
 
 export interface BattleSpec {
   id: string;
@@ -14,6 +24,11 @@ export interface BattleSpec {
   configs: [MonsterConfig | PlayerConfig, PlayerConfig];
   maxTicks?: number;
   combatRules?: Partial<CombatRules>;
+  runCounters?: [
+    Partial<Record<RunCounterAttribute, number>>,
+    Partial<Record<RunCounterAttribute, number>>,
+  ];
+  transformChoices?: Record<string, TransformChoice[]>;
 }
 
 export interface ReplaySnapshot {
@@ -40,6 +55,7 @@ function observe(state: GameState) {
       joy: player.Joy,
       gold: player.Gold,
       income: player.Income,
+      runCounters: { ...player.runCounters },
       board: player.board.map((card, cardIdx) => ({
         id: card.card.Id,
         name: card.Localization.Title.Text,
@@ -48,6 +64,7 @@ function observe(state: GameState) {
         tags: [...card.tags],
         tick: card.tick,
         disabled: card.isDisabled,
+        pendingCharges: state.eventBus.getPendingChargeCount(card.uuid),
         attributes: Object.fromEntries(
           Object.values(AttributeType).flatMap((attribute) => {
             const value = getCardAttribute(
@@ -85,15 +102,35 @@ export class BattleSession {
   reset(spec: BattleSpec) {
     if (!Number.isSafeInteger(spec.seed))
       throw new Error("seed must be an integer");
+    for (const counters of spec.runCounters ?? []) {
+      for (const [attribute, value] of Object.entries(counters)) {
+        if (
+          !(attribute in RUN_COUNTERS) ||
+          !Number.isSafeInteger(value) ||
+          value < 0
+        )
+          throw new Error(`Invalid run counter: ${attribute}`);
+      }
+    }
     this.spec = structuredClone(spec);
     this.started = false;
     const state = getInitialGameState2(
-      this.catalog.cards,
+      (spec.combatRules?.queuedCharges ?? CONFIRMED_COMBAT_RULES.queuedCharges)
+        ? withOfficialFlyingTemplates(this.catalog.cards)
+        : this.catalog.cards,
       this.catalog.encounters,
       structuredClone(spec.configs),
       spec.seed,
     );
-    this.engine = new Engine2({ ...state, combatRules: spec.combatRules });
+    this.engine = new Engine2({
+      ...state,
+      players: state.players.map((player, playerIdx) => ({
+        ...player,
+        runCounters: structuredClone(spec.runCounters?.[playerIdx] ?? {}),
+      })),
+      transformChoices: structuredClone(spec.transformChoices),
+      combatRules: { ...CONFIRMED_COMBAT_RULES, ...spec.combatRules },
+    });
     this.engine.getGameState().eventBus.configureLogging(this.trace, 2000);
     return this.observe();
   }

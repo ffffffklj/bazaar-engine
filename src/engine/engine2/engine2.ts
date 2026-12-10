@@ -6,6 +6,7 @@ import {
   AttributeType,
   Enchantments,
 } from "../../types/cardTypes";
+import { useOfficialCounterTemplate } from "./combatTemplates";
 import {
   EventBus,
   EventHandler,
@@ -96,6 +97,7 @@ export type CardAttributeSnapshot = {
 export type BoardCard = {
   [key in AttributeType]: number | undefined;
 } & {
+  officialCounterTemplate?: boolean;
   card: Card;
   uuid: string; // Used to identify similar cards in drag and drop
   tick: number;
@@ -139,6 +141,7 @@ export type PlayerAttributeSnapshot = {
 };
 
 export interface Player {
+  runCounters?: Partial<Record<RunCounterAttribute, number>>;
   HealthMax: number;
   Health: number;
   HealthRegen: number;
@@ -160,6 +163,8 @@ export interface Player {
  * Extended GameState that includes EventBus
  */
 export interface GameState {
+  disabledReferenceUuids?: ReadonlySet<string>;
+  transformChoices?: Record<string, TransformChoice[]>;
   combatRules?: Partial<CombatRules>;
   deathTriggersProcessed?: Set<number>;
   sandstormState?: { damage: number; interval: number; elapsed: number };
@@ -178,6 +183,20 @@ export interface GameState {
   };
   // Flag to indicate if this tick has been snapshotted
   isTickSnapshotted: boolean;
+}
+
+export type RunCounterAttribute =
+  | "Custom_3"
+  | "Custom_4"
+  | "Custom_5"
+  | "Custom_6"
+  | "Custom_7"
+  | "Custom_8"
+  | "Custom_9";
+
+export interface TransformChoice {
+  cardId: string;
+  tier?: Tier;
 }
 
 /**
@@ -203,6 +222,12 @@ export class Engine2 {
 
     // Update the EventBus reference to the real gameState
     eventBus.updateGameState(this.gameState);
+
+    this.gameState.players.forEach((player) => {
+      [...player.board, ...player.stash].forEach((card) =>
+        useOfficialCounterTemplate(this.gameState, card),
+      );
+    });
 
     // Set up event handlers
     setupEventHandlers(this.gameState);

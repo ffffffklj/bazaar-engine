@@ -1,6 +1,6 @@
 # 战斗结算一致性：实现与验证记录
 
-验证日期：2026-12-08。只处理战斗，不涉及商店、事件和整局推进。
+验证更新日期：2026-12-09。只处理战斗，不涉及商店、事件和整局推进。
 
 ## 实现与参考的分工
 
@@ -77,10 +77,12 @@
 
 ## 规则参数：必须显式区分
 
-`UPSTREAM_COMBAT_RULES` 保留原仓库的 100 毫秒时间粒度、灼烧抵盾倍率等历史配置；它仍是未传入规则时的默认配置。
+`UPSTREAM_COMBAT_RULES` 保留原仓库的 100 毫秒时间粒度、灼烧抵盾倍率等历史配置；它仍是直接构造 `Engine2` 且未传入规则时的历史默认配置。
 
 `REFERENCE_COMBAT_RULES` 用于本次构造案例对照：50 毫秒步长、灼烧抵盾倍率 1、每个冷却至少 20 帧、延迟效果队列、对手优先死亡判定和严格模式。
 它的沙暴数值是测试输入，不是从安装包确认的游戏默认数值。双方测试使用相同显式参数，检验的是结算行为。
+
+`CONFIRMED_COMBAT_RULES` 在参考配置基础上启用用户确认的分来源 250ms 调度、每目标 8 个充能待结算名额，以及空弹药保持满冷却等规则。`BattleSession` 和 demo／audit 默认使用此配置；传入的 `BattleSpec.combatRules` 覆盖对应字段。旧 DLL 对照仍显式使用原参考配置，不通过修改参考期望来掩盖两者的差异。详细语义见 `CHARGE_RULES.zh-CN.md`。
 
 `BattleSpec.combatRules` 可传入规则，配置会进入重放快照；默认最大推进数根据步长换算成 120 秒。
 参考测试允许生命在结算中暂时为负，保留原参考实现的中间状态；不要把所有内部生命值自动截断后再比较。
@@ -89,9 +91,29 @@
 
 ## 距离全战斗一致还缺什么
 
+### 人工确认后的规则修正（2026-12-08 至 2026-12-09）
+
+- 多重释放整轮只消耗一发弹药；参考规则下各次效果在同一轮结算，不再逐次扣弹药而截断剩余释放。独立 DLL 的两组多重释放实验现已匹配生命／护盾轨迹。
+- 强制使用在执行时检查空弹药和冻结，不能绕过；也拒绝已设置 `isDisabled` 的来源。
+- 充能优先选择有冷却的有效目标，其中空弹药物品最后考虑；如果它是唯一有效目标，仍可被充能。没有冷却的物品不能抢占充能目标名额。
+- 单次充能超过本轮剩余冷却的部分丢弃；已验证不会把多余时间转成额外使用。最后一发暴击可以装填并再次开火，已加入回归。
+- 不同来源可同刻消费，同一来源 FIFO、间隔 250ms；无新效果时仍由时钟自行推进。充能队列的 8 个待结算名额由同一目标的全部来源共享，其他联动效果不套用这个容量限制。先消费当前到期效果，再判断新效果是否可入队。
+- 冻结与空弹药均不暂停出队，效果消费后根据当前状态生效。冷却最多保留满进度，溢出的充能被浪费；冻结结束后才可使用。空弹药物品也自然积累冷却，保持空弹药且满冷却，并在实际装填时立即检查使用扳机。
+- 普通联动和充能复用分来源调度器；充能动作直接进入目标队列，不先躲在另一层无限能力队列中绕过容量限制。当前充能按来源物品 UUID、触发通道／能力和目标 UUID 分道：同一物品的缓速、冻结通道可同刻结算，不同目标也独立计时。
+- 当前配置下多重施法首次立即，后续额外施法间隔 250ms，整轮消耗一发弹药。强制使用没有内部 CD，普通使用、充能补满和强制使用可以在同一帧产生多个使用事件。旧参考配置的多重效果同刻展开逻辑单独保留，不作为当前规则的实现。
+- 摧毁立即撤销属性／标签光环。`TransformCardCommand` 只继承加速、缓速、冻结，重建初始属性／弹药和监听器，清空旧冷却及旧身份的充能、联动、多重施法。现已接通变形前后事件、旧身份匹配、一变二和 `TActionCardTransform`；生成结果目前必须显式指定，不伪造缺失的生成池。
+
+`src/tests/user-confirmed-combat.test.ts` 有 27 个规则回归，`src/tests/charge-queues.test.ts` 有 37 个队列、通道与生命周期回归，`src/tests/transform.test.ts` 有 41 个变形与累计数回归，`src/tests/destruction.test.ts` 有 20 个摧毁回归。总定向测试为 599 个（430 个 DLL 参考案例、原有 44 个回归、125 个用户规则与生命周期回归）。后两类不算独立 DLL 证明。变形和累计数见 `TRANSFORM_RULES.zh-CN.md`，摧毁顺序和引用边界见 `DESTRUCTION_RULES.zh-CN.md`。
+
+### “禁用”一词的纠正
+
+此前实验直接调用 `DisableCardCommand` 设置 `isDisabled=true`，既没有变形，也没有把物品从数组中移除。公开物品数据中，Hacksaw 等物品的“战斗中摧毁”描述对应 `TActionCardDisable`，因此此前把它解释成独立于摧毁的游戏机制不准确。
+
+用户已明确确认摧毁先失效再结算联动，现已接通 `TTriggerOnBeforeCardDestroyed`，按本体先失效、立即撤销光环、再触发死亡动作执行。Coincure、Antimatter Chamber、Peacewrought 与 Void Render 有专门回归；事件可以引用失效物品，但不会恢复其真实存活状态或光环。多目标 PerformedDestruction 已按逐件触发实现，永久摧毁尚未接通；不能据此声称完整生命周期已经验证。
+
 1. **完整状态参考轨迹**：物品所有相关属性、队列内容、动态目标和临时效果的生命周期；当前生命轨迹相同不足以证明内部状态相同。
 2. **随机过程**：跨实现 RNG 算法、随机抽取顺序、暴击与随机目标的逐次抽样对齐；目前仅验证本仓库的固定种子重现及暴击端点。
-3. **摧毁／变形／生成**：前置与后置事件、目标物品离场后身份、替换物品的监听器和属性继承。原仓库缺失这些环节，未冒充已完成。
+3. **摧毁／变形／生成**：战斗摧毁失效顺序、死亡联动、多目标逐件通知、变形前后事件、旧身份匹配、替换监听器和已确认继承已实现并有机制测试；永久删除、隐藏生成池、限时回滚与附加能力仍缺。新增生命周期场景未取得独立执行器全轨迹参考。
 4. **动态光环与复杂效果**：光环撤销、标签变化、附魔、强制使用、多重施放、吸血、临时效果回滚及其组合，需要更多独立参考案例。
 5. **缺少生成上下文**：部分公开 JSON 的 `TSpawnContextQuery` 只有 `Limit`，没有决定结果的 `Groups`／`Behaviors`；解压后的共享 DLL 类型明确把这些字段标记为 `BazaarObfuscate`。这不是物品数值缺失，不能随便选一个替代物品后声称过程一致。
 
@@ -106,4 +128,57 @@
 - `artifacts/combat-all-tests.json`、`artifacts/combat-regression-comparison.json`：全仓测试及修改前后失败名称比较。
 
 战斗行为修正使旧怪物快照发生预期变化，已重新生成；它们是回归测试，不是官方一致性证据。
-全仓仍有原先的 32 个失败，集中在未实现的变形／摧毁相关触发、部分卡牌战斗和 tooltip 测试，没有把这些测试跳过或改为无条件通过。
+本轮变形实现前的基线为 4268 通过、35 失败，保存在 `artifacts/manual-review/channels-all-tests.json`。
+
+本轮新增 30 项测试后，全仓 **4309 通过、24 失败**：
+
+- 7 项单物品、1 项怪物执行失败：3 件物品仍缺摧毁前事件，4 件变形物品及 Ahexa 缺自动生成上下文。
+- 6 项 tooltip 执行失败：3 件缺摧毁前事件的物品各被注册两次。
+- 4 项怪物快照差异：原有 Joyful Jack 两项、Lord Arken 一项；Ahexa 由“没有变形动作处理器”变为“缺少显式生成结果”，错误文字与旧快照不同。
+- 6 项 tooltip 快照差异：Calcinator、Philosopher's Stone、Recycling Bin、Retort、The Tome of Yyahan、Vial Launcher。其旧快照保存的是不支持变形触发器的报错，现在初始化可以成功。
+
+与基线比较，18 项原失败消失，新增暴露 7 项快照差异；没有覆盖快照、删除或跳过测试。机器结果为 `artifacts/manual-review/transform-all-tests.json`，逐项差异为 `artifacts/manual-review/transform-regression-comparison.json`。568 项定向测试通过，42 场／5773 帧参考比较保持一致。全仓剩余失败未算作通过。
+
+后续身份与队列生命周期修复完成后，重新执行全仓测试：**4320 通过、24 失败**；相对上述报告无新增失败，也没有覆盖快照。增加的 11 项通过包括上阶段最后补充的 2 项累计数时序测试和本阶段 9 项身份稳定性测试。当前 579 项定向测试全过，42 场／5773 帧参考比较仍一致，类型与格式检查通过。机器报告为 `artifacts/manual-review/lifecycle-all-tests.json`，失败案例集合比较为 `artifacts/manual-review/lifecycle-regression-comparison.json`，变形与批量充能实验打印为 `artifacts/manual-review/lifecycle-transform.log`。
+
+## 摧毁时序接通后的结果
+
+本阶段新增 20 项摧毁测试，599 项定向测试全部通过，42 场／5773 帧参考比较保持一致，类型检查通过。重新全仓扫描：**4345 通过、19 失败**。相对上一阶段，9 个旧执行失败消失，但新增暴露 4 项快照差异；未覆盖快照，也未删除或跳过测试。
+
+- 4 项单物品执行失败及 1 项怪物执行失败：仍缺合法变形生成结果。
+- 5 项怪物快照差异：保留原先 4 项，新增 Day 10 Void Golem。该阵容有 `Void Render` 监听 PerformedDestruction，接通原本未派发的来源事件后会增加武器伤害和灼烧，轨迹因此变化；新测试验证单目标奖励只发生一次，但完整新轨迹未获独立官方对照，因此保留该差异。
+- 9 项 tooltip 快照差异：原先 6 项加上 Antimatter Chamber、Coincure、Peacewrought 的 3 项旧报错快照。后三件现在能正常初始化，不再产生旧的“不支持摧毁触发器”报错。
+
+完整报告：`artifacts/manual-review/destruction-all-tests.json`；失败集合比较：`artifacts/manual-review/destruction-regression-comparison.json`；打印日志：`artifacts/manual-review/destruction-focused.log`；Void Golem 差异：`artifacts/manual-review/destruction-void-golem.log`。
+
+新参考仓库已独立拉取并静态阅读，未直接移植第三方源码。可借鉴模块与规则冲突见 `DADAOZHA_REVIEW.zh-CN.md`；用户确认的摧毁顺序、已实现范围及逐件通知粒度见 `DESTRUCTION_RULES.zh-CN.md`。
+
+## 逐件摧毁通知（2026-12-10）
+
+按用户确认，一次摧毁 3 件物品会分别触发来源侧能力，首次立即、后续间隔 250ms。新增 3 项测试后，602 项定向测试通过，42 场／5773 帧参考比较一致，类型检查通过。摧毁测试共 23 项，含独立观察者并行及 Void Render 逐件奖励；这些新增时间轴的依据是用户确认的规则，不是新的 DLL 对照轨迹。
+
+全仓复测为 **4348 通过、19 失败**，失败案例集合与上阶段相同，未覆盖快照。机器报告为 `artifacts/manual-review/destruction-per-target-all-tests.json`。
+
+## 后续人工确认范围
+
+后续安装包审计发现，Flying、Rage／Enrage、Repair 等实际机制有未接入部分。Flying 显式动作、起落联动与前置使用事件现已接入；Rage／Enrage、Repair 等仍未完成。此前对旧模板的覆盖不能当作安装包全战斗覆盖结论。具体实例与当前待确认规则见 `COMBAT_PENDING_RULES.zh-CN.md`。Joy 按用户要求暂不纳入当前机制范围，历史参考案例仍保留。
+
+重新扫描当前 `2.0.0` 全部模板：8 个 `TActionCardDestroy` 能力均由战斗结束或遭遇选择触发；战中 `TActionCardTransform` 的期限均为战斗结束，且没有附加 `Abilities`。因此永久删除、跨战斗变形回滚和附加能力暂存为后续扩展，不把它们当作已发现的战斗内实际失败机制；该结论仅限本地模板数据。
+
+下一批确认吸血的伤害口径、过量击杀和满血触发。`scripts/manual-review-lifesteal.ts` 打印当前实现的独立命令实验；输出不是官方轨迹，也不作为正确规则的断言。使用固定 100% 吸血，最后一例直接传入暴击后的伤害，不检验暴击抽样或完整死亡链。
+
+## 飞行显式状态接通（2026-12-10）
+
+用户确认的四项基础飞行规则已实现。新增31项回归，覆盖起落／切换、控制新增时长减半、旧状态不缩放、分来源250ms联动、来源筛选、UUID重定位、三张安装包物品模板与headless重放。吸血阶段新增的5项回归也包含在当前总数中。
+
+当前638项定向测试全部通过；42场／5773帧参考比较一致。全仓4384通过、19失败，失败集合与逐件摧毁阶段相同，没有覆盖快照。报告为 `artifacts/manual-review/flying-all-tests.json`，集合比较为 `artifacts/manual-review/flying-regression-comparison.json`，机制打印为 `artifacts/manual-review/flying-focused.log`。类型检查通过。
+
+飞行新增测试的预期来自用户规则和安装包模板，不是新增官方执行轨迹。以上是飞行基础阶段记录；前置事件在下一阶段接通，完整范围见 `FLYING_RULES.zh-CN.md`。
+
+## 前置使用事件（2026-12-10）
+
+用户确认按使用前状态判定“使用飞行物品”的资格。confirmed 模式新增 `TTriggerOnBeforeItemUsed` 的事件、筛选与来源目标解析；额外导入 Propeller Hat、Launch Pad 的安装包完整模板，并核验全部五条飞行记录及源文件SHA256。
+
+新增11项回归：起飞／落地当次资格、Friend或Flying条件去重、250ms队列、冻结／空弹药拦截、触发来源及多重释放。飞行专项42项、定向649项通过，42场／5773帧参考比较一致，类型检查通过。复杂前置连锁重入仍待验证。
+
+全仓4395项通过、19项失败，与上一阶段失败集合一致，没有覆盖快照。报告：`artifacts/manual-review/before-use-all-tests.json`；失败集合比较：`artifacts/manual-review/before-use-regression-comparison.json`；打印：`artifacts/manual-review/before-use-focused.log`。

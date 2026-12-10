@@ -7,6 +7,7 @@ export interface CombatRules {
   zeroSandstormClearsShield: boolean;
   deferredEffects: boolean;
   effectRepeatDelayMs: number;
+  queuedCharges: boolean;
   allowNegativeHealth: boolean;
   deathOrder: "simultaneous" | "opponent-first";
   strict: boolean;
@@ -28,6 +29,7 @@ export const UPSTREAM_COMBAT_RULES: Readonly<CombatRules> = Object.freeze({
   zeroSandstormClearsShield: false,
   deferredEffects: false,
   effectRepeatDelayMs: 200,
+  queuedCharges: false,
   allowNegativeHealth: false,
   deathOrder: "simultaneous",
   strict: false,
@@ -43,6 +45,7 @@ export const REFERENCE_COMBAT_RULES: Readonly<CombatRules> = Object.freeze({
   zeroSandstormClearsShield: true,
   deferredEffects: true,
   effectRepeatDelayMs: 0,
+  queuedCharges: false,
   allowNegativeHealth: true,
   deathOrder: "opponent-first",
   strict: true,
@@ -55,6 +58,12 @@ export const REFERENCE_COMBAT_RULES: Readonly<CombatRules> = Object.freeze({
   }),
 });
 
+export const CONFIRMED_COMBAT_RULES: Readonly<CombatRules> = Object.freeze({
+  ...REFERENCE_COMBAT_RULES,
+  queuedCharges: true,
+  effectRepeatDelayMs: 250,
+});
+
 export function resolveCombatRules(rules?: Partial<CombatRules>): CombatRules {
   const resolved = { ...UPSTREAM_COMBAT_RULES, ...rules };
   if (
@@ -64,6 +73,7 @@ export function resolveCombatRules(rules?: Partial<CombatRules>): CombatRules {
     typeof resolved.roundDamage !== "boolean" ||
     typeof resolved.zeroSandstormClearsShield !== "boolean" ||
     typeof resolved.deferredEffects !== "boolean" ||
+    typeof resolved.queuedCharges !== "boolean" ||
     typeof resolved.allowNegativeHealth !== "boolean" ||
     typeof resolved.strict !== "boolean" ||
     !["simultaneous", "opponent-first"].includes(resolved.deathOrder) ||

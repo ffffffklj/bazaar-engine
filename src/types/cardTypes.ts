@@ -61,6 +61,7 @@ export interface Ability {
 }
 
 export interface AbilityAction {
+  Abilities?: Record<string, Ability> | null;
   $type: ActionType;
   AttributeType?: AttributeType;
   Value?: Value;
@@ -89,16 +90,21 @@ export enum ActionType {
   TActionCardBeginSandstorm = "TActionCardBeginSandstorm",
   TActionCardCharge = "TActionCardCharge",
   TActionCardDestroy = "TActionCardDestroy",
+  TActionCardRepair = "TActionCardRepair",
   TActionCardDisable = "TActionCardDisable",
   TActionCardEnchant = "TActionCardEnchant",
   TActionCardForceUse = "TActionCardForceUse",
   TActionCardFreeze = "TActionCardFreeze",
+  TActionCardFlyingStart = "TActionCardFlyingStart",
+  TActionCardFlyingStop = "TActionCardFlyingStop",
+  TActionCardFlyingToggle = "TActionCardFlyingToggle",
   TActionCardHaste = "TActionCardHaste",
   TActionCardModifyAttribute = "TActionCardModifyAttribute",
   TActionCardReload = "TActionCardReload",
   TActionCardRemoveTagsBySource = "TActionCardRemoveTagsBySource",
   TActionCardRemoveTagsList = "TActionCardRemoveTagsList",
   TActionCardSlow = "TActionCardSlow",
+  TActionCardTransform = "TActionCardTransform",
   TActionCardUpgrade = "TActionCardUpgrade",
   TActionGameDealCards = "TActionGameDealCards",
   TActionGameSpawnCards = "TActionGameSpawnCards",
@@ -136,15 +142,22 @@ export enum AttributeType {
   Custom_3 = "Custom_3",
   Custom_4 = "Custom_4",
   Custom_5 = "Custom_5",
+  Custom_6 = "Custom_6",
+  Custom_7 = "Custom_7",
+  Custom_8 = "Custom_8",
+  Custom_9 = "Custom_9",
   DamageAmount = "DamageAmount",
   DamageCrit = "DamageCrit",
   DestroyTargets = "DestroyTargets",
+  TransformTargets = "TransformTargets",
   DisableTargets = "DisableTargets",
   Experience = "Experience",
   EnchantTargets = "EnchantTargets",
   Freeze = "Freeze",
   FreezeAmount = "FreezeAmount",
   FreezeTargets = "FreezeTargets",
+  Flying = "Flying",
+  FlyingTargets = "FlyingTargets",
   Gold = "Gold",
   Haste = "Haste",
   HasteAmount = "HasteAmount",
@@ -218,6 +231,7 @@ export enum SourceType {
   TTargetCardSection = "TTargetCardSection",
   TTargetCardSelf = "TTargetCardSelf",
   TTargetCardTriggerSource = "TTargetCardTriggerSource",
+  TTargetCardTriggerTarget = "TTargetCardTriggerTarget",
   TTargetCardXMost = "TTargetCardXMost",
   TTargetPlayer = "TTargetPlayer",
   TTargetPlayerAbsolute = "TTargetPlayerAbsolute",
@@ -295,6 +309,7 @@ export enum ValueType {
 }
 
 interface Modifier {
+  ShouldRound?: boolean;
   ModifyMode: Operation;
   Value: Value;
 }
@@ -436,6 +451,7 @@ export enum Priority {
 }
 
 export interface Trigger {
+  Source?: Source | null;
   $type: TriggerType;
   Subject?: Subject;
   Target?: Target;
@@ -450,7 +466,14 @@ export interface Trigger {
 export enum TriggerType {
   TTriggerOnCardAttributeChanged = "TTriggerOnCardAttributeChanged",
   TTriggerOnCardCritted = "TTriggerOnCardCritted",
+  TTriggerOnCardDisabled = "TTriggerOnCardDisabled",
+  TTriggerOnCardRepaired = "TTriggerOnCardRepaired",
   TTriggerOnCardFired = "TTriggerOnCardFired",
+  TTriggerOnCardStartedFlying = "TTriggerOnCardStartedFlying",
+  TTriggerOnCardStoppedFlying = "TTriggerOnCardStoppedFlying",
+  TTriggerOnBeforeCardTransformed = "TTriggerOnBeforeCardTransformed",
+  TTriggerOnBeforeCardDestroyed = "TTriggerOnBeforeCardDestroyed",
+  TTriggerOnCardTransformed = "TTriggerOnCardTransformed",
   TTriggerOnCardPerformedBurn = "TTriggerOnCardPerformedBurn",
   TTriggerOnCardPerformedDestruction = "TTriggerOnCardPerformedDestruction",
   TTriggerOnCardPerformedFreeze = "TTriggerOnCardPerformedFreeze",
@@ -470,6 +493,7 @@ export enum TriggerType {
   TTriggerOnFightStarted = "TTriggerOnFightStarted",
   TTriggerOnHourStarted = "TTriggerOnHourStarted",
   TTriggerOnItemUsed = "TTriggerOnItemUsed",
+  TTriggerOnBeforeItemUsed = "TTriggerOnBeforeItemUsed",
   TTriggerOnPlayerAttributeChanged = "TTriggerOnPlayerAttributeChanged",
   TTriggerOnPlayerDied = "TTriggerOnPlayerDied",
   TTriggerOnCardPerformedRegen = "TTriggerOnCardPerformedRegen",

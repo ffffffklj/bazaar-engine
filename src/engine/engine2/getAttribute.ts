@@ -115,6 +115,7 @@ export function getCardAttribute(
       // Apply auras that add tags
       gameState.players.forEach((player, playerIdx) => {
         player.board.forEach((boardCard, cardIdx) => {
+          if (boardCard.isDisabled) return;
           // Skip if card has no auras
           if (!boardCard.Auras || Object.keys(boardCard.Auras).length === 0) {
             return;
@@ -186,6 +187,7 @@ export function getCardAttribute(
     // Apply aura effects
     gameState.players.forEach((player, playerIdx) => {
       player.board.forEach((boardCard, cardIdx) => {
+        if (boardCard.isDisabled) return;
         // Skip if card has no auras
         if (!boardCard.Auras || Object.keys(boardCard.Auras).length === 0) {
           return;
@@ -374,6 +376,7 @@ export function getPlayerAttribute<K extends keyof Player>(
       // Apply aura effects
       gameState.players.forEach((player, playerIdx) => {
         player.board.forEach((boardCard, cardIdx) => {
+          if (boardCard.isDisabled) return;
           // Skip if card has no auras
           if (!boardCard.Auras || Object.keys(boardCard.Auras).length === 0) {
             return;

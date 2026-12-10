@@ -1,0 +1,5399 @@
+{
+  "source": "The Bazaar.zip: GameData.db (cards.ndjson)",
+  "sha256": "f6d53acc979764becc6da203a604983650ac15a86f194ab524d1ac7b13117514",
+  "cards": [
+    {
+      "$type": "TCardItem",
+      "Tiers": {
+        "Bronze": {
+          "Attributes": {
+            "CooldownMax": 5000,
+            "Multicast": 1,
+            "Custom_0": 10,
+            "Custom_1": 10
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        },
+        "Silver": {
+          "Attributes": {
+            "Custom_0": 20,
+            "Custom_1": 20
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        },
+        "Gold": {
+          "Attributes": {
+            "Custom_0": 30,
+            "Custom_1": 30
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        },
+        "Diamond": {
+          "Attributes": {
+            "Custom_0": 40,
+            "Custom_1": 40
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        }
+      },
+      "Enchantments": {
+        "Golden": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "SellPrice",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Golden Airplane Glue Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faae1df98a4af405d1da506b10f6b853",
+                  "Text": "This has double value"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Heavy": {
+          "Attributes": {
+            "SlowTargets": 1,
+            "SlowAmount": 2000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardSlow",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Heavy Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "d89a12a4-76db-4c33-ab12-00c56f8bd33b",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Slow"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "1d5db875afe5e3b17b4bafe1d6209ccd",
+                  "Text": "Slow an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Icy": {
+          "Attributes": {
+            "FreezeTargets": 1,
+            "FreezeAmount": 500
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardFreeze",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Icy Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "fe4c184a-e2c2-4f4e-9355-83c4c63adaec",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Freeze"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "a820ee7c836aa0744217cbf8a8931641",
+                  "Text": "Freeze an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Turbo": {
+          "Attributes": {
+            "HasteTargets": 1,
+            "HasteAmount": 2000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardHaste",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "SelfHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Turbo Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "2f028104-f6d2-48a3-973f-1e2e4e867d3f",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Haste"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "0af165fdd879b2da2146a0f6cd25b63f",
+                  "Text": "Haste an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shielded": {
+          "Attributes": {
+            "ShieldApplyAmount": 40
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerShieldApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shielded Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ca2f0334-d2e2-41ae-ab1a-cb0f44f98911",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Shield"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "36d0af58f9c61cf7e820e9b430b56fbb",
+                  "Text": "Shield {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Restorative": {
+          "Attributes": {
+            "HealAmount": 40
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerHeal",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Restorative Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "85f491fe-a5df-42a8-a8ac-b73ab366ca2a",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Heal"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "5924827764130bc55a5ccc48ab0de0ef",
+                  "Text": "Heal {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Toxic": {
+          "Attributes": {
+            "PoisonApplyAmount": 4
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerPoisonApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Toxic Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "61838d77-ccb5-49e1-8830-787684b1c71b",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Poison"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "3133c08a2706453dbfb893201311b593",
+                  "Text": "Poison {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Fiery": {
+          "Attributes": {
+            "BurnApplyAmount": 4
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerBurnApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Fiery Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "eb0efcd3-f6f3-4b11-be0e-7d0b0af3d651",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Burn"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "e5b643e5042fb429d98b63364e397ef1",
+                  "Text": "Burn {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shiny": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "Custom_0",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shiny Airplane Glue Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "d263ce68-a8dc-452a-83ff-47397694eed3",
+              "WorksIn": "Anywhere"
+            },
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "Custom_1",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shiny Airplane Glue Aura 2",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "d263ce68-a8dc-452a-83ff-47397694eed4",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["DamageReference", "ShieldReference"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "583c11b4cb8c4becab69e8e264486e0e",
+                  "Text": "This has double Damage and Shield bonus"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Deadly": {
+          "Attributes": {},
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardStoppedFlying",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": null
+                },
+                "Source": null
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardModifyAttribute",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 10.0
+                },
+                "AttributeType": "CritChance",
+                "Operation": "Add",
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalCanCrit",
+                    "IsNot": false
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Deadly Airplane Glue Aura",
+              "InternalDescription": "Deadly 50",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "d5a0cfc4-0ea2-44cf-9457-323b0646b45f",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "8422881274366a3ab73acf456af1adeb",
+                  "Text": "When your items stop Flying, your items gain +{ability.e1} Crit Chance"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Radiant": {
+          "Attributes": {
+            "PercentSlowReduction": 100,
+            "PercentFreezeReduction": 100,
+            "DestroyImmunity": 1
+          },
+          "Abilities": {},
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "128752298544554061d35691fb9222c8",
+                  "Text": "This is immune to Freeze, Slow and Destroy"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": false
+        },
+        "Obsidian": {
+          "Attributes": {
+            "DamageAmount": 40
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerDamage",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Obsidian Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "6894acb5-0ac7-4648-bf11-a11131b10875",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": ["Weapon"],
+          "HiddenTags": ["Damage"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "b17c25768096428a8434b3262b96b8ae",
+                  "Text": "Deal {ability.e1} Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Mossy": {
+          "Attributes": {
+            "RegenApplyAmount": 4
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerRegenApply",
+                "ReferenceValue": null,
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Mossy Airplane Glue Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "61838d77-ccb5-49e1-8830-787684b1c71b",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Regen"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "549396c82b7f87260fdb6fc5efdc607c",
+                  "Text": "Regen {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        }
+      },
+      "Transform": null,
+      "Quests": null,
+      "Type": "Item",
+      "Id": "004cb876-1ed2-4a4b-88d4-475cea76a03d",
+      "Version": "5.0.0",
+      "InternalName": "Airplane Glue",
+      "InternalDescription": "",
+      "StartingTier": "Bronze",
+      "Size": "Small",
+      "Heroes": ["Stelle"],
+      "Tags": ["Tool"],
+      "HiddenTags": ["Flying", "DamageReference", "ShieldReference"],
+      "ArtKey": "12f812675deb51c4a9a3d05e536ebc06",
+      "TranslationKey": "0b3e5a5fdc6a0162f43f0c0ab50eed17",
+      "AudioKey": "",
+      "Localization": {
+        "Title": {
+          "Key": "0b3e5a5fdc6a0162f43f0c0ab50eed17",
+          "Text": "Airplane Glue"
+        },
+        "Description": null,
+        "FlavorText": null,
+        "Tooltips": [
+          {
+            "Content": {
+              "Key": "90168cff32ebe0a07ec8fd5605e3e2d7",
+              "Text": "Adjacent items stop Flying"
+            },
+            "TooltipType": "Active",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "15aa4febcd7c77ac9b70b6f6ce6a1def",
+              "Text": "When one of your items stops Flying, it gains {ability.1} and {ability.2}"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          }
+        ]
+      },
+      "Abilities": {
+        "0": {
+          "Id": "0",
+          "Trigger": {
+            "$type": "TTriggerOnCardFired"
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardFlyingStop",
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardPositional",
+              "Origin": "Self",
+              "TargetMode": "Neighbor",
+              "IncludeOrigin": false,
+              "Conditions": {
+                "$type": "TCardConditionalAttribute",
+                "Attribute": "Flying",
+                "ComparisonOperator": "Equal",
+                "ComparisonValue": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                }
+              }
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "Airplane Glue 1",
+          "InternalDescription": "Adjacent items stop Flying",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "3965976da0ff838688e4d0052fdda5e4",
+          "WorksIn": "Anywhere"
+        },
+        "1": {
+          "Id": "1",
+          "Trigger": {
+            "$type": "TTriggerOnCardAttributeChanged",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": {
+                "$type": "TCardConditionalTag",
+                "Tags": ["Weapon"],
+                "Operator": "Any"
+              }
+            },
+            "AttributeChanged": "Flying",
+            "ChangeType": "Loss",
+            "PreviousValue": null,
+            "CurrentValue": null,
+            "Source": null
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardModifyAttribute",
+            "Value": {
+              "$type": "TReferenceValueCardAttribute",
+              "AttributeType": "Custom_0",
+              "Target": {
+                "$type": "TTargetCardSelf",
+                "Conditions": null
+              },
+              "DefaultValue": 0.0,
+              "Modifier": null
+            },
+            "AttributeType": "DamageAmount",
+            "Operation": "Add",
+            "Duration": {
+              "$type": "TDeterminantDuration",
+              "DurationType": "UntilEndOfCombat"
+            },
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardTriggerSource",
+              "ExcludeSelf": false,
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Low",
+          "InternalName": "Airplane Glue 2 Damage",
+          "InternalDescription": "When one of your items stops Flying, it gains +[--/10/15/20] Damage",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "bb5362e724277e5cbe9bf42113434e09",
+          "WorksIn": "Anywhere"
+        },
+        "2": {
+          "Id": "2",
+          "Trigger": {
+            "$type": "TTriggerOnCardAttributeChanged",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": {
+                "$type": "TCardConditionalHiddenTag",
+                "Tags": ["Shield"],
+                "Operator": "Any"
+              }
+            },
+            "AttributeChanged": "Flying",
+            "ChangeType": "Loss",
+            "PreviousValue": null,
+            "CurrentValue": null,
+            "Source": null
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardModifyAttribute",
+            "Value": {
+              "$type": "TReferenceValueCardAttribute",
+              "AttributeType": "Custom_1",
+              "Target": {
+                "$type": "TTargetCardSelf",
+                "Conditions": null
+              },
+              "DefaultValue": 0.0,
+              "Modifier": null
+            },
+            "AttributeType": "ShieldApplyAmount",
+            "Operation": "Add",
+            "Duration": {
+              "$type": "TDeterminantDuration",
+              "DurationType": "UntilEndOfCombat"
+            },
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardTriggerSource",
+              "ExcludeSelf": false,
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Low",
+          "InternalName": "Airplane Glue 2 Shield",
+          "InternalDescription": "When one of your items stops Flying, it gains +[--/10/15/20] Shield",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "bb5362e724277e5cbe9bf42113434e09",
+          "WorksIn": "Anywhere"
+        }
+      },
+      "Auras": {}
+    },
+    {
+      "$type": "TCardItem",
+      "Tiers": {
+        "Bronze": {
+          "Attributes": {
+            "CooldownMax": 7000,
+            "Multicast": 1,
+            "DamageAmount": 50,
+            "Custom_0": 25,
+            "ReloadAmount": 99,
+            "ReloadTargets": 1,
+            "AmmoMax": 1
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        },
+        "Silver": {
+          "Attributes": {
+            "Custom_0": 50
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        },
+        "Gold": {
+          "Attributes": {
+            "Custom_0": 100
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        },
+        "Diamond": {
+          "Attributes": {
+            "Custom_0": 200
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        }
+      },
+      "Enchantments": {
+        "Golden": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "SellPrice",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Golden Air-Pressure Rifle Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faae1df98a4af405d1da506b10f6b853",
+                  "Text": "This has double value"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Heavy": {
+          "Attributes": {
+            "SlowTargets": 2,
+            "SlowAmount": 4000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardSlow",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Heavy Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "56bab92e-f605-4b53-89bb-d67367a4de55",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Slow"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "da86d3a1ce7dcd6dbd9b7836013f252f",
+                  "Text": "Slow {ability.e1.targets} items for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Icy": {
+          "Attributes": {
+            "FreezeTargets": 2,
+            "FreezeAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardFreeze",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Icy Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "561a5024-f3fc-4b92-8570-b60086532a42",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Freeze"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "6b69b94aa3b3929f6fd0407790692025",
+                  "Text": "Freeze {ability.e1.targets} items for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Turbo": {
+          "Attributes": {
+            "HasteTargets": 2,
+            "HasteAmount": 4000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardHaste",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "SelfHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Turbo Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "1f8333bc-c27e-45f7-8772-1b4349b86eec",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Haste"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "e0273d30fb00533957c10a054657e3de",
+                  "Text": "Haste {ability.e1.targets} items for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shielded": {
+          "Attributes": {
+            "ShieldApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerShieldApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shielded Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "875dd314-daf0-4d24-8bfe-b5d4aac21ee4",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "ShieldApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shielded Air-Pressure Rifle Aura",
+              "InternalDescription": "Sets the value of Shield",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Shield"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "d9d8dc540c1c1f8dd656af20eff05bef",
+                  "Text": "Shield equal to this item's Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Restorative": {
+          "Attributes": {
+            "HealAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerHeal",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Restorative Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "4895d18d-730a-4dc4-aad8-b53c53424050",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "HealAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Restorative Air-Pressure Rifle Ability",
+              "InternalDescription": "Sets the value of Heal",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Heal"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "259a09c08ddca093becfe9bc02fc06b5",
+                  "Text": "Heal equal to this item's Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Toxic": {
+          "Attributes": {
+            "PoisonApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerPoisonApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Toxic Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "a106ea1c-d711-44b6-be24-29c849a7aae8",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "PoisonApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Toxic Air-Pressure Rifle Aura",
+              "InternalDescription": "Sets the value of Poison",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Poison"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "c4d66e9ab0a88fc37a3d5a7dafbc0886",
+                  "Text": "Poison equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Fiery": {
+          "Attributes": {
+            "BurnApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerBurnApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Fiery Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "05c131fa-577b-4c14-95d7-32b3d9ae9fc0",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "BurnApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Fiery Air-Pressure Rifle Aura",
+              "InternalDescription": "Sets the value of Burn",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Burn"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "7fc86a7e3ece66cf5e4a1c71aac0baf0",
+                  "Text": "Burn equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Shiny": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "Multicast",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shiny Air-Pressure Rifle Aura",
+              "InternalDescription": "Shiny 1",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "78697d17-e523-4a02-a2c6-4d966a395020",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "dc1a96bffac3ce0cba3e40cfa57a3836",
+                  "Text": "This has +{aura.e1} Multicast"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Deadly": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "CritChance",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 50.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Deadly Air-Pressure Rifle Aura",
+              "InternalDescription": "Deadly 50",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ec2e361c-c625-408f-9c90-8c3a7bb33ec5",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "fb0d333c350d41af9d9d617a0e7d57ba",
+                  "Text": "This has +{aura.e1}% Crit Chance"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Radiant": {
+          "Attributes": {
+            "PercentSlowReduction": 100,
+            "PercentFreezeReduction": 100,
+            "DestroyImmunity": 1
+          },
+          "Abilities": {},
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "128752298544554061d35691fb9222c8",
+                  "Text": "This is immune to Freeze, Slow and Destroy"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": false
+        },
+        "Obsidian": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "DamageAmount",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Obsidian Air-Pressure Rifle Damage Double",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "775b29fa61ec76e3e0214b7a0aa0f580",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["DamageReference"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "635387b1a38679bb5797be1c2ea88ba6",
+                  "Text": "This has double Damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Mossy": {
+          "Attributes": {
+            "RegenApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerRegenApply",
+                "ReferenceValue": null,
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Mossy Air-Pressure Rifle Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "a106ea1c-d711-44b6-be24-29c849a7aae8",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "RegenApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Mossy Air-Pressure Rifle Aura",
+              "InternalDescription": "Sets the value of Regen",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Regen"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "9299c4fd5c56c19ad1967f213d92188f",
+                  "Text": "Regen equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        }
+      },
+      "Transform": null,
+      "Quests": null,
+      "Type": "Item",
+      "Id": "0591d8b4-2632-4c41-9f73-48896237256d",
+      "Version": "5.0.0",
+      "InternalName": "Air-Pressure Rifle",
+      "InternalDescription": "",
+      "StartingTier": "Bronze",
+      "Size": "Medium",
+      "Heroes": ["Stelle"],
+      "Tags": ["Weapon"],
+      "HiddenTags": ["Damage", "FlyingReference", "Ammo"],
+      "ArtKey": "b9dec48a7380c23478717150e7131adb",
+      "TranslationKey": "4d4beda272aed844cff596cf7223ead4",
+      "AudioKey": "",
+      "Localization": {
+        "Title": {
+          "Key": "4d4beda272aed844cff596cf7223ead4",
+          "Text": "Air-Pressure Rifle"
+        },
+        "Description": null,
+        "FlavorText": null,
+        "Tooltips": [
+          {
+            "Content": {
+              "Key": "fb7589d26e5b92206a673082abb89581",
+              "Text": "Deal {ability.0} Damage"
+            },
+            "TooltipType": "Active",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "c21ec40e14b9950d28bfc4678f0ccd67",
+              "Text": "When your items start Flying, this gains {ability.1} Damage"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "405bcbaa2597d0d082e054d63fa0cbe6",
+              "Text": "When your items stop Flying, reload this"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          }
+        ]
+      },
+      "Abilities": {
+        "0": {
+          "Id": "0",
+          "Trigger": {
+            "$type": "TTriggerOnCardFired"
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionPlayerDamage",
+            "ReferenceValue": null,
+            "Target": {
+              "$type": "TTargetPlayerRelative",
+              "TargetMode": "Opponent",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "",
+          "InternalDescription": "",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": "Assets/TheBazaar/Emitters/ProjectilesForDerek/Projectile_ShootSingle_PV.prefab",
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "1f1cda7a9139b1191ef6c8cfee3db4bd",
+          "WorksIn": "Anywhere"
+        },
+        "1": {
+          "Id": "1",
+          "Trigger": {
+            "$type": "TTriggerOnCardStartedFlying",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": null
+            },
+            "Source": null
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardModifyAttribute",
+            "Value": {
+              "$type": "TReferenceValueCardAttribute",
+              "AttributeType": "Custom_0",
+              "Target": {
+                "$type": "TTargetCardSelf",
+                "Conditions": null
+              },
+              "DefaultValue": 0.0,
+              "Modifier": null
+            },
+            "AttributeType": "DamageAmount",
+            "Operation": "Add",
+            "Duration": {
+              "$type": "TDeterminantDuration",
+              "DurationType": "UntilEndOfCombat"
+            },
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardSelf",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Low",
+          "InternalName": "",
+          "InternalDescription": "",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "eb97514a5753c3a217293ee4a45b6823",
+          "WorksIn": "Anywhere"
+        },
+        "2": {
+          "Id": "2",
+          "Trigger": {
+            "$type": "TTriggerOnCardStoppedFlying",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": null
+            },
+            "Source": null
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardReload",
+            "Value": null,
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardSelf",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Lowest",
+          "InternalName": "",
+          "InternalDescription": "",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "c3e242b897560012fdc7a4c2bc101f0a",
+          "WorksIn": "Anywhere"
+        }
+      },
+      "Auras": {}
+    },
+    {
+      "$type": "TCardItem",
+      "Tiers": {
+        "Bronze": {
+          "Attributes": {
+            "CooldownMax": 5000,
+            "Multicast": 1
+          },
+          "AbilityIds": ["0"],
+          "AuraIds": [],
+          "TooltipIds": [0]
+        },
+        "Silver": {
+          "Attributes": {
+            "CooldownMax": 4000
+          },
+          "AbilityIds": ["0"],
+          "AuraIds": [],
+          "TooltipIds": [0]
+        },
+        "Gold": {
+          "Attributes": {
+            "CooldownMax": 3000
+          },
+          "AbilityIds": ["0"],
+          "AuraIds": [],
+          "TooltipIds": [0]
+        },
+        "Diamond": {
+          "Attributes": {
+            "CooldownMax": 2000
+          },
+          "AbilityIds": ["0"],
+          "AuraIds": [],
+          "TooltipIds": [0]
+        }
+      },
+      "Enchantments": {
+        "Golden": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "SellPrice",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Golden Paper Airplane Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faae1df98a4af405d1da506b10f6b853",
+                  "Text": "This has double value"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Heavy": {
+          "Attributes": {
+            "SlowTargets": 1,
+            "SlowAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardSlow",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Heavy Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "0dec1cac-28b7-4658-bc38-1063eff7d893",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Slow"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "1d5db875afe5e3b17b4bafe1d6209ccd",
+                  "Text": "Slow an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Icy": {
+          "Attributes": {
+            "FreezeTargets": 1,
+            "FreezeAmount": 500
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardFreeze",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Icy Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "96e06341-1568-4612-a88d-3ab5ac485f10",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Freeze"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "a820ee7c836aa0744217cbf8a8931641",
+                  "Text": "Freeze an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Turbo": {
+          "Attributes": {
+            "HasteTargets": 1,
+            "HasteAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardHaste",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "SelfHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Turbo Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "2f459ecb-1e6b-4340-b6a9-e5ca87f637d2",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Haste"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "0af165fdd879b2da2146a0f6cd25b63f",
+                  "Text": "Haste an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shielded": {
+          "Attributes": {
+            "ShieldApplyAmount": 10
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerShieldApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shielded Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ecb6a1eb-ac9b-4061-9479-1e69d1b2a676",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Shield"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "36d0af58f9c61cf7e820e9b430b56fbb",
+                  "Text": "Shield {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Restorative": {
+          "Attributes": {
+            "HealAmount": 10
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerHeal",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Restorative Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ecdb1348-73dd-4264-8db3-ca49af8df989",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Heal"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "5924827764130bc55a5ccc48ab0de0ef",
+                  "Text": "Heal {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Toxic": {
+          "Attributes": {
+            "PoisonApplyAmount": 1
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerPoisonApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Toxic Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "e78396d3-11fa-44cc-a5e1-5c7c3297cea7",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Poison"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "3133c08a2706453dbfb893201311b593",
+                  "Text": "Poison {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Fiery": {
+          "Attributes": {
+            "BurnApplyAmount": 1
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerBurnApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Fiery Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "8b9f135d-b9e2-476d-9530-1a49592a697a",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Burn"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "e5b643e5042fb429d98b63364e397ef1",
+                  "Text": "Burn {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shiny": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "Multicast",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shiny Paper Airplane Aura",
+              "InternalDescription": "Shiny 1",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "f9b013b4-21ea-433f-83fe-f3dd427fa3f9",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "dc1a96bffac3ce0cba3e40cfa57a3836",
+                  "Text": "This has +{aura.e1} Multicast"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Deadly": {
+          "Attributes": {},
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardModifyAttribute",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 20.0
+                },
+                "AttributeType": "CritChance",
+                "Operation": "Add",
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "TargetCount": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                },
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "SelfHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalCanCrit",
+                    "IsNot": false
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Deadly Cooling Fan Aura",
+              "InternalDescription": "Deadly 50",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "5eccf7e4-7e16-4a86-a637-7cd67c36ca23",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Crit"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "24414f6502ad18222f7b8224f2302b98",
+                  "Text": "An item gains {ability.e1}% Crit Chance"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Radiant": {
+          "Attributes": {
+            "PercentSlowReduction": 100,
+            "PercentFreezeReduction": 100,
+            "DestroyImmunity": 1
+          },
+          "Abilities": {},
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "128752298544554061d35691fb9222c8",
+                  "Text": "This is immune to Freeze, Slow and Destroy"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": false
+        },
+        "Obsidian": {
+          "Attributes": {
+            "DamageAmount": 10
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerDamage",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Obsidian Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "6894acb5-0ac7-4648-bf11-a11131b10875",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": ["Weapon"],
+          "HiddenTags": ["Damage"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "b17c25768096428a8434b3262b96b8ae",
+                  "Text": "Deal {ability.e1} Damage"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Mossy": {
+          "Attributes": {
+            "RegenApplyAmount": 1
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnCardFired"
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerRegenApply",
+                "ReferenceValue": null,
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Mossy Paper Airplane Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "e78396d3-11fa-44cc-a5e1-5c7c3297cea7",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Regen"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "549396c82b7f87260fdb6fc5efdc607c",
+                  "Text": "Regen {ability.e1}"
+                },
+                "TooltipType": "Active",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        }
+      },
+      "Transform": null,
+      "Quests": null,
+      "Type": "Item",
+      "Id": "31dfbc9c-1231-4781-a0a9-a7e3cd458fa8",
+      "Version": "5.0.0",
+      "InternalName": "Paper Airplane",
+      "InternalDescription": "",
+      "StartingTier": "Bronze",
+      "Size": "Small",
+      "Heroes": ["Stelle"],
+      "Tags": ["Vehicle", "Toy"],
+      "HiddenTags": ["Flying", "FlyingReference"],
+      "ArtKey": "c2e6bfc5162498147a10f552708f63bd",
+      "TranslationKey": "71e4449760fb2e78e2b3046965a09387",
+      "AudioKey": "",
+      "Localization": {
+        "Title": {
+          "Key": "71e4449760fb2e78e2b3046965a09387",
+          "Text": "Paper Airplane"
+        },
+        "Description": null,
+        "FlavorText": null,
+        "Tooltips": [
+          {
+            "Content": {
+              "Key": "db2dcd549e5fc21d58b166f79132ba3f",
+              "Text": "This starts or stops Flying"
+            },
+            "TooltipType": "Active",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          }
+        ]
+      },
+      "Abilities": {
+        "0": {
+          "Id": "0",
+          "Trigger": {
+            "$type": "TTriggerOnCardFired"
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardFlyingToggle",
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardSelf",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "Paper Airplane 1",
+          "InternalDescription": "This starts or stops Flying",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "da7a86c20e7ac5baeca4a7e680e88f5c",
+          "WorksIn": "Anywhere"
+        }
+      },
+      "Auras": {}
+    },
+    {
+      "$type": "TCardItem",
+      "Tiers": {
+        "Silver": {
+          "Attributes": {
+            "FlyingTargets": 1,
+            "HasteAmount": 1000,
+            "HasteTargets": 1,
+            "CooldownMax": 4000,
+            "Multicast": 1,
+            "DamageAmount": 10
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        },
+        "Gold": {
+          "Attributes": {
+            "HasteAmount": 2000,
+            "DamageAmount": 20
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        },
+        "Diamond": {
+          "Attributes": {
+            "HasteAmount": 3000,
+            "DamageAmount": 40
+          },
+          "AbilityIds": ["0", "1", "2"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1, 2]
+        }
+      },
+      "Enchantments": {
+        "Golden": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "SellPrice",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Golden Propeller Hat Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faae1df98a4af405d1da506b10f6b853",
+                  "Text": "This has double value"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Heavy": {
+          "Attributes": {
+            "SlowTargets": 1,
+            "SlowAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardSlow",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Heavy Propeller Hat Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "5b3c9631-ef5b-4f09-990f-b60819c0a341",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Slow"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "53ddf64f44c79eb3820dc42921c125cd",
+                  "Text": "When you use a Flying item, Slow an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Icy": {
+          "Attributes": {
+            "FreezeTargets": 1,
+            "FreezeAmount": 500
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardFreeze",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Icy Propeller Hat Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "7518e9fa-2440-4e20-92b8-2057346d5abf",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Freeze"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "7deb97702d9e720139d4b5b58493a34f",
+                  "Text": "When you use a Flying item, Freeze an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Turbo": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "HasteAmount",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Turbo Propeller Hat Aura",
+              "InternalDescription": "Heavy 1",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["HasteReference"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "cc2c56a507c5fc3de78ca16e32e40063",
+                  "Text": "This Hastes for twice as long"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Shielded": {
+          "Attributes": {
+            "ShieldApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerShieldApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shielded Propeller Hat Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b26e1ae0-ccdc-40ae-bdf3-26b850284b58",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "ShieldApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Shield"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "6b4742b4b0d90467867418edc337943e",
+                  "Text": "When you use a Flying item, Shield equal to this item's damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Restorative": {
+          "Attributes": {
+            "HealAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerHeal",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Restorative Propeller Hat Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "5ef3dcf4-281d-4b6b-9121-f1e493807075",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "HealAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Heal"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "09ae7484630eab210d68970a94831d94",
+                  "Text": "When you use a Flying item, Heal equal to this item's damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Toxic": {
+          "Attributes": {
+            "PoisonApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerPoisonApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Toxic Party Float Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ac0e62f7-7311-4b64-8f0e-6cc95330595c",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "PoisonApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Toxic Party Float Aura",
+              "InternalDescription": "Sets the value of Poison",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Poison"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "d7ec67abc708e691f4f5a7142b43e2ea",
+                  "Text": "When you use a Flying item, Poison equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Fiery": {
+          "Attributes": {
+            "BurnApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerBurnApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Fiery Party Float Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "eb3df409-c3f2-4d5b-ad5b-27c19fc7f1a3",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "BurnApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Fiery Party Float Aura",
+              "InternalDescription": "Sets the value of Burn",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Burn"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "caa9aca237ee481885228f64fac39638",
+                  "Text": "When you use a Flying item, Burn equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Shiny": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "FlyingTargets",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "e5b316378bf0ff4a062f9d244b494a29",
+                  "Text": "When you use a Core, an additional item starts Flying"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Deadly": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "CritChance",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 25.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAnd",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalCanCrit",
+                        "IsNot": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Deadly Sands of Time Aura",
+              "InternalDescription": "Deadly 20",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "7fe39755-9190-424d-aa8d-ae577dc79f7f",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Crit"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "7334ea7f03c43741134fd471aaf0d376",
+                  "Text": "Your items have +{aura.e1}% Crit Chance"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Radiant": {
+          "Attributes": {
+            "PercentSlowReduction": 100,
+            "PercentFreezeReduction": 100,
+            "DestroyImmunity": 1
+          },
+          "Abilities": {},
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "128752298544554061d35691fb9222c8",
+                  "Text": "This is immune to Freeze, Slow and Destroy"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": false
+        },
+        "Obsidian": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "DamageAmount",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Obsidian Katana Damage Double",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "775b29fa61ec76e3e0214b7a0aa0f580",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["DamageReference"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "635387b1a38679bb5797be1c2ea88ba6",
+                  "Text": "This has double Damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Mossy": {
+          "Attributes": {
+            "RegenApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerRegenApply",
+                "ReferenceValue": null,
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Mossy Party Float Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "ac0e62f7-7311-4b64-8f0e-6cc95330595c",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "RegenApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "DamageAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 0.1
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Mossy Party Float Aura",
+              "InternalDescription": "Sets the value of Regen",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Regen"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "c99251993ec0f8e1f41e86e1a238ada1",
+                  "Text": "When you use a Flying item, Regen equal to 10% of this item's Damage"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        }
+      },
+      "Transform": null,
+      "Quests": null,
+      "Type": "Item",
+      "Id": "0e3d2e2c-0f2d-4150-b6d6-d1c688d7427c",
+      "Version": "5.0.0",
+      "InternalName": "Propeller Hat",
+      "InternalDescription": "",
+      "StartingTier": "Silver",
+      "Size": "Medium",
+      "Heroes": ["Dooley"],
+      "Tags": ["Apparel", "Tech", "Weapon"],
+      "HiddenTags": ["Damage", "Flying", "FlyingReference", "Haste"],
+      "ArtKey": "242b98ccf51a0e840b7ee87e7ace93f8",
+      "TranslationKey": "74178f71b1d6612922138bbe09cc0981",
+      "AudioKey": "",
+      "Localization": {
+        "Title": {
+          "Key": "19327645c572946ffff1d5e0b9f6e22b",
+          "Text": "Propeller Hat"
+        },
+        "Description": null,
+        "FlavorText": null,
+        "Tooltips": [
+          {
+            "Content": {
+              "Key": "8369d4e0f3af190d788eabb7b777b14d",
+              "Text": "Deal {ability.2} Damage"
+            },
+            "TooltipType": "Active",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "3cde60d50e939ef10a3993cecbc391e2",
+              "Text": "When you use a Core, an item starts Flying"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "6a30610158e6d7740b683f6f0a9f06d1",
+              "Text": "When you use a Flying item, Haste an item for {ability.1} second(s)"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          }
+        ]
+      },
+      "Abilities": {
+        "0": {
+          "Id": "0",
+          "Trigger": {
+            "$type": "TTriggerOnItemUsed",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": {
+                "$type": "TCardConditionalTag",
+                "Tags": ["Core"],
+                "Operator": "Any"
+              }
+            }
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardFlyingStart",
+            "Duration": null,
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardRandom",
+              "ExcludeSelf": false,
+              "TargetSection": "SelfHand",
+              "Conditions": {
+                "$type": "TCardConditionalAttribute",
+                "Attribute": "Flying",
+                "ComparisonOperator": "Equal",
+                "ComparisonValue": {
+                  "$type": "TFixedValue",
+                  "Value": 0.0
+                }
+              }
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "High",
+          "InternalName": "Propeller Hat 1",
+          "InternalDescription": "when you use a core, an item starts flying",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": "Assets/TheBazaar/Projectiles/Slash/VFX_Slash_Tier1_PV.prefab",
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "25712d70-763c-49bd-b953-ce412e81b509",
+          "WorksIn": "Anywhere"
+        },
+        "1": {
+          "Id": "1",
+          "Trigger": {
+            "$type": "TTriggerOnBeforeItemUsed",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": {
+                "$type": "TCardConditionalAttribute",
+                "Attribute": "Flying",
+                "ComparisonOperator": "Equal",
+                "ComparisonValue": {
+                  "$type": "TFixedValue",
+                  "Value": 1.0
+                }
+              }
+            }
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardHaste",
+            "Value": null,
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardRandom",
+              "ExcludeSelf": false,
+              "TargetSection": "SelfHand",
+              "Conditions": {
+                "$type": "TCardConditionalAttribute",
+                "Attribute": "CooldownMax",
+                "ComparisonOperator": "GreaterThan",
+                "ComparisonValue": {
+                  "$type": "TFixedValue",
+                  "Value": 0.0
+                }
+              }
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Low",
+          "InternalName": "Propeller Hat 2",
+          "InternalDescription": "When you use a Flying item, Haste an item for [1/2/3] seconds",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "6add5e1c5c9c390626c5e3823dc1b9b4",
+          "WorksIn": "Anywhere"
+        },
+        "2": {
+          "Id": "2",
+          "Trigger": {
+            "$type": "TTriggerOnCardFired"
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionPlayerDamage",
+            "ReferenceValue": null,
+            "Target": {
+              "$type": "TTargetPlayerRelative",
+              "TargetMode": "Opponent",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "Prop Hat dmg",
+          "InternalDescription": "Deal {ability.0} Damage",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": "Assets/TheBazaar/Projectiles/Slash/VFX_Slash_Tier1_PV.prefab",
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "a542482c08a8fdcbf2eb8afd219aeca3",
+          "WorksIn": "Anywhere"
+        }
+      },
+      "Auras": {}
+    },
+    {
+      "$type": "TCardItem",
+      "Tiers": {
+        "Gold": {
+          "Attributes": {
+            "CooldownMax": 4000,
+            "Multicast": 1,
+            "FlyingTargets": 1,
+            "BurnApplyAmount": 6
+          },
+          "AbilityIds": ["0", "1"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        },
+        "Diamond": {
+          "Attributes": {
+            "BurnApplyAmount": 12
+          },
+          "AbilityIds": ["0", "1"],
+          "AuraIds": [],
+          "TooltipIds": [0, 1]
+        }
+      },
+      "Enchantments": {
+        "Golden": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "SellPrice",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Golden Launch Pad Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "adb239b2-d071-4ee6-b83a-24b5b7634161",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faae1df98a4af405d1da506b10f6b853",
+                  "Text": "This has double value"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Heavy": {
+          "Attributes": {
+            "SlowTargets": 1,
+            "SlowAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardSlow",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Heavy Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "dd6bd898-2aa4-41dd-a666-ad1c62d548e4",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Slow"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "61bc050822dedccab549510e6fe10066",
+                  "Text": "When you use a Friend or Flying item, Slow an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Icy": {
+          "Attributes": {
+            "FreezeTargets": 1,
+            "FreezeAmount": 500
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardFreeze",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "OpponentHand",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Icy Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "13bc6ba8-4728-4e23-87a0-d368d3e25705",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Freeze"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "0ebf6dd5b9e64b6b6d89894569dc8aa6",
+                  "Text": "When you use a Friend or Flying item, Freeze an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Turbo": {
+          "Attributes": {
+            "HasteTargets": 1,
+            "HasteAmount": 1000
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionCardHaste",
+                "Value": null,
+                "TargetCount": null,
+                "Target": {
+                  "$type": "TTargetCardRandom",
+                  "ExcludeSelf": false,
+                  "TargetSection": "SelfHand",
+                  "Conditions": {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "CooldownMax",
+                    "ComparisonOperator": "GreaterThan",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 0.0
+                    }
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Turbo Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "18727907-61b4-44c6-9110-8230a68f31f4",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": ["Haste"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "233fc06a012943fc47f696428c8171d3",
+                  "Text": "When you use a Friend or Flying item, Haste an item for {ability.e1} second(s)"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Shielded": {
+          "Attributes": {
+            "ShieldApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerShieldApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shielded Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "e24940d3-c859-4444-abb1-68e4292563b0",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "ShieldApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "BurnApplyAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 5.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Shielded Launch Pad Aura",
+              "InternalDescription": "Sets the value of Shield",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Shield"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "bfa315c3dd9ff3a38b279480274900e9",
+                  "Text": "When you use a Friend or Flying item, Shield equal to {aura.e2.mod} times this item's Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Restorative": {
+          "Attributes": {
+            "HealAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerHeal",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Restorative Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "2df9e583-cddc-406e-95bb-ba82aaf89993",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "HealAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "BurnApplyAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 5.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Restorative Launch Pad Aura",
+              "InternalDescription": "Sets the value of Heal",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Heal"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "250ec1d721118ffbfe7debd08325f2de",
+                  "Text": "When you use a Friend or Flying item, Heal equal to {aura.e2.mod} times this item's Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Toxic": {
+          "Attributes": {
+            "PoisonApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerPoisonApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Toxic Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "2b57c80b-2331-4dee-b3b1-a3ac09869698",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "PoisonApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "BurnApplyAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Toxic Launch Pad Aura",
+              "InternalDescription": "Sets the value of Poison",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Poison"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "4c95f50f1bcfac459cdf974b519a357e",
+                  "Text": "When you use a Friend or Flying item, Poison equal to this item's Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Fiery": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "BurnApplyAmount",
+                "Operation": "Multiply",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 2.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Fiery Launch Pad Aura",
+              "InternalDescription": "Fiery 2",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "359cf6be-8d92-4a8f-b7c7-a87b374724ae",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["BurnReference"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "715c19e87bab968eeec57303e86c8aa2",
+                  "Text": "This has double Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Shiny": {
+          "Attributes": {},
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerBurnApply",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Shiny Launch Pad Ability",
+              "InternalDescription": "When you use a Friend or Flying item, Burn",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "e6fa919d-574f-4a6d-baa6-91120d536c91",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "7590c36c70f9eba39c2b3eebff68cceb",
+                  "Text": "When you use a Friend or Flying item, Burn {ability.e1}"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": false
+        },
+        "Deadly": {
+          "Attributes": {},
+          "Abilities": {},
+          "Auras": {
+            "e1": {
+              "Id": "e1",
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "CritChance",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TFixedValue",
+                  "Value": 40.0
+                },
+                "Target": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Deadly Launch Pad Aura",
+              "InternalDescription": "Deadly",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "8ff1e0c0-ec81-4b71-bba1-c358cc79b643",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Crit"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "faa72492d178cb71eebe2f41f9b8b818",
+                  "Text": "Your Friends and Flying items have +{aura.e1}% Crit Chance"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": true
+        },
+        "Radiant": {
+          "Attributes": {
+            "PercentSlowReduction": 100,
+            "PercentFreezeReduction": 100,
+            "DestroyImmunity": 1
+          },
+          "Abilities": {},
+          "Auras": {},
+          "Tags": [],
+          "HiddenTags": [],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "128752298544554061d35691fb9222c8",
+                  "Text": "This is immune to Freeze, Slow and Destroy"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": false,
+          "HasAuras": false
+        },
+        "Obsidian": {
+          "Attributes": {
+            "DamageAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerDamage",
+                "ReferenceValue": null,
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Opponent",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Obsidian Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "6894acb5-0ac7-4648-bf11-a11131b10875",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "DamageAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "BurnApplyAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 5.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Obsidian Launch Pad Aura",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": ["Weapon"],
+          "HiddenTags": ["Damage"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "3355b558a8b3526ba6ff117e23e8bdf9",
+                  "Text": "When you use a Friend or Flying item, deal Damage equal to {aura.e2.mod} times this item's Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        },
+        "Mossy": {
+          "Attributes": {
+            "RegenApplyAmount": 0
+          },
+          "Abilities": {
+            "e1": {
+              "Id": "e1",
+              "Trigger": {
+                "$type": "TTriggerOnBeforeItemUsed",
+                "Subject": {
+                  "$type": "TTargetCardSection",
+                  "TargetSection": "SelfHand",
+                  "ExcludeSelf": false,
+                  "Conditions": {
+                    "$type": "TCardConditionalOr",
+                    "Conditions": [
+                      {
+                        "$type": "TCardConditionalTag",
+                        "Tags": ["Friend"],
+                        "Operator": "Any"
+                      },
+                      {
+                        "$type": "TCardConditionalAttribute",
+                        "Attribute": "Flying",
+                        "ComparisonOperator": "Equal",
+                        "ComparisonValue": {
+                          "$type": "TFixedValue",
+                          "Value": 1.0
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "ActiveIn": "HandOnly",
+              "Action": {
+                "$type": "TActionPlayerRegenApply",
+                "ReferenceValue": null,
+                "Duration": {
+                  "$type": "TDeterminantDuration",
+                  "DurationType": "UntilEndOfCombat"
+                },
+                "Target": {
+                  "$type": "TTargetPlayerRelative",
+                  "TargetMode": "Self",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "Priority": "Medium",
+              "InternalName": "Mossy Launch Pad Ability",
+              "InternalDescription": "",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "2b57c80b-2331-4dee-b3b1-a3ac09869698",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Auras": {
+            "e2": {
+              "Id": "e2",
+              "ActiveIn": "HandAndStash",
+              "Action": {
+                "$type": "TAuraActionCardModifyAttribute",
+                "AttributeType": "RegenApplyAmount",
+                "Operation": "Add",
+                "Value": {
+                  "$type": "TReferenceValueCardAttribute",
+                  "AttributeType": "BurnApplyAmount",
+                  "Target": {
+                    "$type": "TTargetCardSelf",
+                    "Conditions": null
+                  },
+                  "DefaultValue": 0.0,
+                  "Modifier": {
+                    "ModifyMode": "Multiply",
+                    "Value": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    },
+                    "ShouldRound": true
+                  }
+                },
+                "Target": {
+                  "$type": "TTargetCardSelf",
+                  "Conditions": null
+                }
+              },
+              "Prerequisites": null,
+              "InternalName": "Mossy Launch Pad Aura",
+              "InternalDescription": "Sets the value of Regen",
+              "MigrationData": "",
+              "VFXConfig": {
+                "VFXOverrideKey": null,
+                "VFXShouldPlay": true,
+                "VFXIsTakeover": false
+              },
+              "TranslationKey": "b7b4b93275c7490d6e2b0997872ba2e1",
+              "WorksIn": "Anywhere"
+            }
+          },
+          "Tags": [],
+          "HiddenTags": ["Regen"],
+          "Localization": {
+            "Tooltips": [
+              {
+                "Content": {
+                  "Key": "18a633ecb322f652a648ca73c99672a3",
+                  "Text": "When you use a Friend or Flying item, Regen equal to this item's Burn"
+                },
+                "TooltipType": "Passive",
+                "TooltipCondition": null,
+                "Prerequisites": null
+              }
+            ]
+          },
+          "HasAbilities": true,
+          "HasAuras": true
+        }
+      },
+      "Transform": null,
+      "Quests": null,
+      "Type": "Item",
+      "Id": "36786fc4-eec6-420c-aa35-99087575ab97",
+      "Version": "5.0.0",
+      "InternalName": "Launch Pad",
+      "InternalDescription": "",
+      "StartingTier": "Gold",
+      "Size": "Medium",
+      "Heroes": ["Dooley"],
+      "Tags": ["Property", "Tech"],
+      "HiddenTags": ["Flying", "FlyingReference", "Burn"],
+      "ArtKey": "5c489e04b6009ef40960abc030d87537",
+      "TranslationKey": "74178f71b1d6612922138bbe09cc0981",
+      "AudioKey": "",
+      "Localization": {
+        "Title": {
+          "Key": "441986f1ac10481bfafce14ba3f5132a",
+          "Text": "Launch Pad"
+        },
+        "Description": null,
+        "FlavorText": null,
+        "Tooltips": [
+          {
+            "Content": {
+              "Key": "87af76e18aaf9606d5d6b71bfdf46763",
+              "Text": "An item starts Flying"
+            },
+            "TooltipType": "Active",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          },
+          {
+            "Content": {
+              "Key": "29e9546a77af760f2d9d055d62ad938d",
+              "Text": "When you use a Friend or Flying item, Burn {ability.1}"
+            },
+            "TooltipType": "Passive",
+            "TooltipCondition": null,
+            "Prerequisites": null
+          }
+        ]
+      },
+      "Abilities": {
+        "0": {
+          "Id": "0",
+          "Trigger": {
+            "$type": "TTriggerOnCardFired"
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionCardFlyingStart",
+            "Duration": null,
+            "TargetCount": null,
+            "Target": {
+              "$type": "TTargetCardRandom",
+              "ExcludeSelf": false,
+              "TargetSection": "SelfHand",
+              "Conditions": {
+                "$type": "TCardConditionalAttribute",
+                "Attribute": "Flying",
+                "ComparisonOperator": "Equal",
+                "ComparisonValue": {
+                  "$type": "TFixedValue",
+                  "Value": 0.0
+                }
+              }
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "Launch Pad 1",
+          "InternalDescription": "An item starts Flying",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "846e8e7afaf45608603ea0cb19c2e4be",
+          "WorksIn": "Anywhere"
+        },
+        "1": {
+          "Id": "1",
+          "Trigger": {
+            "$type": "TTriggerOnBeforeItemUsed",
+            "Subject": {
+              "$type": "TTargetCardSection",
+              "TargetSection": "SelfHand",
+              "ExcludeSelf": false,
+              "Conditions": {
+                "$type": "TCardConditionalOr",
+                "Conditions": [
+                  {
+                    "$type": "TCardConditionalTag",
+                    "Tags": ["Friend"],
+                    "Operator": "Any"
+                  },
+                  {
+                    "$type": "TCardConditionalAttribute",
+                    "Attribute": "Flying",
+                    "ComparisonOperator": "Equal",
+                    "ComparisonValue": {
+                      "$type": "TFixedValue",
+                      "Value": 1.0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ActiveIn": "HandOnly",
+          "Action": {
+            "$type": "TActionPlayerBurnApply",
+            "ReferenceValue": null,
+            "Target": {
+              "$type": "TTargetPlayerRelative",
+              "TargetMode": "Opponent",
+              "Conditions": null
+            }
+          },
+          "Prerequisites": null,
+          "Priority": "Medium",
+          "InternalName": "Launch Pad 2",
+          "InternalDescription": "When you use a Friend or Flying item, Burn [2/4/6]",
+          "MigrationData": "",
+          "VFXConfig": {
+            "VFXOverrideKey": null,
+            "VFXShouldPlay": true,
+            "VFXIsTakeover": false
+          },
+          "TranslationKey": "e6fa919d-574f-4a6d-baa6-91120d536c91",
+          "WorksIn": "Anywhere"
+        }
+      },
+      "Auras": {}
+    }
+  ]
+}

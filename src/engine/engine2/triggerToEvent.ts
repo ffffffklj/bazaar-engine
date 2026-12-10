@@ -2,11 +2,19 @@ import { TriggerType } from "@/types/cardTypes";
 import { GameEventConstructor } from "./eventBus";
 import {
   GameEvent,
+  CardBeforeTransformedEvent,
+  CardDestroyedEvent,
+  CardTransformedEvent,
   NotImplementedEvent,
   CardAttributeChangedEvent,
   CardCrittedEvent,
   CardFiredEvent,
   CardItemUsedEvent,
+  CardBeforeItemUsedEvent,
+  CardStartedFlyingEvent,
+  CardStoppedFlyingEvent,
+  CardDisabledEvent,
+  CardRepairedEvent,
   CardPerformedBurnEvent,
   CardPerformedDestructionEvent,
   CardPerformedFreezeEvent,
@@ -34,8 +42,16 @@ function createTriggerToEventMap(): Record<
   return {
     // Card events
     TTriggerOnCardFired: CardFiredEvent,
+    TTriggerOnBeforeCardTransformed: CardBeforeTransformedEvent,
+    TTriggerOnBeforeCardDestroyed: CardDestroyedEvent,
+    TTriggerOnCardTransformed: CardTransformedEvent,
     TTriggerOnCardAttributeChanged: CardAttributeChangedEvent,
     TTriggerOnItemUsed: CardItemUsedEvent,
+    TTriggerOnBeforeItemUsed: CardBeforeItemUsedEvent,
+    TTriggerOnCardStartedFlying: CardStartedFlyingEvent,
+    TTriggerOnCardStoppedFlying: CardStoppedFlyingEvent,
+    TTriggerOnCardDisabled: CardDisabledEvent,
+    TTriggerOnCardRepaired: CardRepairedEvent,
 
     // Card actions
     TTriggerOnCardPerformedBurn: CardPerformedBurnEvent,

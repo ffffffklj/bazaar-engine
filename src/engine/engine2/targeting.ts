@@ -9,7 +9,14 @@ import {
 import prand from "pure-rand";
 import {
   CardFiredEvent,
+  CardBeforeTransformedEvent,
+  CardDestroyedEvent,
+  CardPerformedDestructionEvent,
   CardItemUsedEvent,
+  CardBeforeItemUsedEvent,
+  CardDisabledEvent,
+  CardRepairedEvent,
+  CardStartedFlyingEvent,
   CardAttributeChangedEvent,
   CardPerformedPoisonEvent,
   CardPerformedBurnEvent,
@@ -30,6 +37,17 @@ export function getBoardCardByID(
   return gameState.players[locationID.playerIdx][
     locationID.location === "board" ? "board" : "stash"
   ][locationID.cardIdx];
+}
+
+export function findCardLocationByUuid(
+  gameState: GameState,
+  locationID: CardLocationID,
+  uuid: string,
+): CardLocationID | undefined {
+  const cardIdx = gameState.players[locationID.playerIdx][
+    locationID.location
+  ].findIndex((card) => card.uuid === uuid);
+  return cardIdx < 0 ? undefined : { ...locationID, cardIdx };
 }
 
 /**
@@ -74,14 +92,45 @@ export function getTargetCards(
 
     // TODO: improve this instanceof check, as many more events can probably trigger this path
     case "TTargetCardTriggerSource": {
+      if (event instanceof CardStartedFlyingEvent) {
+        const target = findCardLocationByUuid(
+          gameState,
+          event.targetCardID,
+          event.targetUuid,
+        );
+        if (target) results.push(target);
+        break;
+      }
+      if (event instanceof CardDestroyedEvent) {
+        const location = findCardLocationByUuid(
+          gameState,
+          event.targetCardID,
+          event.original.uuid,
+        );
+        if (location) results.push(location);
+        break;
+      }
+      if (event instanceof CardPerformedDestructionEvent && event.source) {
+        const location = findCardLocationByUuid(
+          gameState,
+          event.sourceCardID,
+          event.source.uuid,
+        );
+        if (location) results.push(location);
+        break;
+      }
       if (
         (event && event instanceof CardFiredEvent) ||
+        event instanceof CardBeforeTransformedEvent ||
         event instanceof CardItemUsedEvent ||
+        event instanceof CardBeforeItemUsedEvent ||
+        event instanceof CardDisabledEvent ||
+        event instanceof CardRepairedEvent ||
         event instanceof CardPerformedPoisonEvent ||
         event instanceof CardPerformedBurnEvent ||
         event instanceof CardPerformedFreezeEvent
       ) {
-        results.push(event.sourceCardID);
+        if ("sourceCardID" in event) results.push(event.sourceCardID);
       } else if (event instanceof CardAttributeChangedEvent) {
         results.push(event.targetCardID);
       } else {
@@ -90,6 +139,18 @@ export function getTargetCards(
         );
       }
       break;
+    }
+
+    case "TTargetCardTriggerTarget": {
+      if (event instanceof CardDisabledEvent) {
+        results.push(...event.targetCardIDs);
+        break;
+      }
+      if (event instanceof CardRepairedEvent) {
+        results.push(event.targetCardID);
+        break;
+      }
+      throw new Error("trigger target requires a card-target event");
     }
 
     case "TTargetCardPositional": {
@@ -459,7 +520,14 @@ export function getTargetCards(
       return true;
     }
     return (
-      !gameState.players[playerIdx].board[cardIdx].isDisabled &&
+      (!gameState.players[playerIdx].board[cardIdx].isDisabled ||
+        gameState.disabledReferenceUuids?.has(
+          gameState.players[playerIdx].board[cardIdx].uuid,
+        ) ||
+        (event instanceof CardDisabledEvent &&
+          event.targetCardIDs.some((target) =>
+            cardLocationIdIsEqual(target, cardID),
+          ))) &&
       testCardConditions(
         gameState,
         targetConfig.Conditions,
@@ -495,7 +563,10 @@ export function getTargetCards(
         ];
 
       if (
-        !gameState.players[playerIdx].board[cardIdx].isDisabled &&
+        (!gameState.players[playerIdx].board[cardIdx].isDisabled ||
+          gameState.disabledReferenceUuids?.has(
+            gameState.players[playerIdx].board[cardIdx].uuid,
+          )) &&
         value !== undefined &&
         (isHighest ? value > extremeValue : value < extremeValue)
       ) {

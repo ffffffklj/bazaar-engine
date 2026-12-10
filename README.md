@@ -12,13 +12,14 @@ pnpm combat-check
 pnpm typecheck
 ```
 
-`combat-check` 先运行 474 个参考／机制／接口测试，再比较 42 场战斗的 5773 帧玩家状态。预期数据已在仓库中，执行这些测试不需要游戏安装包、DLL、Mono、网络服务或上一级目录的脚本；若本机存在原参考 DLL，还会核对其哈希。
+`combat-check` 先运行 649 个参考／机制／接口测试，再比较 42 场战斗的 5773 帧玩家状态。预期数据已在仓库中，执行这些测试不需要游戏安装包、DLL、Mono、网络服务或上一级目录的脚本；若本机存在原参考 DLL，还会核对其哈希。
 
 ```bash
 pnpm demo                 # 分类演示；输出位于 artifacts/demo/
+pnpm manual-review        # 人工待确认的机制实验；不把实验输出当成正确答案
 pnpm run audit            # 物品与技能执行扫描，不等于正确性验证
 pnpm run audit --full     # 扩大品级／附魔执行扫描
-pnpm test:verified        # 仅运行上述 474 个测试
+pnpm test:verified        # 仅运行上述 649 个测试
 pnpm test                 # 全部现有测试，保留已知失败
 ```
 
@@ -41,7 +42,13 @@ pnpm test                 # 全部现有测试，保留已知失败
 
 - 参考夹具来自实际调用游戏安装包内的 `BazaarBattleService.dll`；输入是人为构造局面，不是官方发布的测试集。
 - 对照逐帧比较生命、护盾、Joy、中毒、灼烧和再生，另比较结束时间与胜负；不代表物品、队列、随机状态完整一致。
-- 演示默认沿用上游规则；参考对照显式使用 `REFERENCE_COMBAT_RULES`，有限案例通过不等于任意物品组合已验证。
-- 清理不删除已知失败测试，不改变战斗算法、默认规则或参考期望。全仓基线仍有 32 个失败。
+- 演示与 `BattleSession` 默认使用 `CONFIRMED_COMBAT_RULES`，启用用户确认的分来源队列调度；参考对照仍显式使用 `REFERENCE_COMBAT_RULES`。队列机制见 `CHARGE_RULES.zh-CN.md`。
+- 不删除失败测试或覆盖参考期望。当前全仓 4345 项通过、19 项失败；本次消除 9 个旧失败，新增暴露 4 项快照差异，具体分类见一致性记录。
 
-机制与缺口见 `COMBAT_CONFORMANCE.zh-CN.md`，接口说明见 `HEADLESS.zh-CN.md`，精简范围与恢复方法见 `CLEANUP.zh-CN.md`。
+变形、官方累计计数器、显式生成结果配置与已确认时序见 `TRANSFORM_RULES.zh-CN.md`。机制与缺口见 `COMBAT_CONFORMANCE.zh-CN.md`，接口说明见 `HEADLESS.zh-CN.md`，精简范围与恢复方法见 `CLEANUP.zh-CN.md`。
+
+战斗摧毁顺序与验证边界见 `DESTRUCTION_RULES.zh-CN.md`；新参考仓库的可借鉴模块、规则冲突与源码位置见 `DADAOZHA_REVIEW.zh-CN.md`。
+
+旧模板中的 Joy 与安装包数据的差异见 `JOY_DATA_AUDIT.zh-CN.md`，不将历史模板的 Joy 物品当作当前卡牌实例。
+
+基于安装包实际能力的新缺口与待确认规则见 `COMBAT_PENDING_RULES.zh-CN.md`。飞行显式动作、起落联动与前置使用事件已接入，详见 `FLYING_RULES.zh-CN.md`；怒气、修复及复杂重入等仍有缺口，已有测试全过不代表全部机制已经实现。

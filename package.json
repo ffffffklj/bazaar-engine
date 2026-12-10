@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "demo": "tsx scripts/headless.ts demo",
+    "manual-review": "tsx scripts/manual-review.ts",
     "audit": "tsx scripts/headless.ts audit",
-    "combat-check": "vitest run src/tests/combat-oracle.test.ts src/tests/combat-mechanics.test.ts src/tests/headless.test.ts --minWorkers=1 --maxWorkers=2 && tsx scripts/combat-check.ts",
+    "combat-check": "vitest run src/tests/combat-oracle.test.ts src/tests/combat-mechanics.test.ts src/tests/headless.test.ts src/tests/user-confirmed-combat.test.ts src/tests/charge-queues.test.ts src/tests/transform.test.ts src/tests/destruction.test.ts src/tests/flying.test.ts --minWorkers=1 --maxWorkers=2 && tsx scripts/combat-check.ts",
     "test": "vitest run --minWorkers=1 --maxWorkers=2",
-    "test:verified": "vitest run src/tests/combat-oracle.test.ts src/tests/combat-mechanics.test.ts src/tests/headless.test.ts --minWorkers=1 --maxWorkers=2",
+    "test:verified": "vitest run src/tests/combat-oracle.test.ts src/tests/combat-mechanics.test.ts src/tests/headless.test.ts src/tests/user-confirmed-combat.test.ts src/tests/charge-queues.test.ts src/tests/transform.test.ts src/tests/destruction.test.ts src/tests/flying.test.ts --minWorkers=1 --maxWorkers=2",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },

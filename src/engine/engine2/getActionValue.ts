@@ -4,6 +4,9 @@ import { getCardAttribute } from "./getAttribute";
 import { PlayerAttributeChangedEvent } from "./events";
 import { GameEvent } from "./events";
 import { getTargetCards, getTargetPlayers } from "./targeting";
+import { RUN_COUNTERS } from "./runCounters";
+import type { RunCounterAttribute } from "./engine2";
+import { getDestructionReferenceState } from "./destruction";
 
 /**
  * Helper function to get a value from an action's Value property
@@ -15,6 +18,7 @@ export function getActionValue(
   sourceCardID: CardLocationID,
   event?: GameEvent,
 ): number {
+  gameState = getDestructionReferenceState(gameState, event);
   let amount: number | undefined = undefined;
 
   switch (value.$type) {
@@ -112,6 +116,16 @@ export function getActionValue(
           );
         }
 
+        if (value.AttributeType in RUN_COUNTERS) {
+          amount =
+            (amount ?? 0) +
+            (gameState.players[valueTargetPlayerID].runCounters?.[
+              value.AttributeType as RunCounterAttribute
+            ] ??
+              value.DefaultValue ??
+              0);
+          return;
+        }
         amount =
           (amount ?? 0) +
           (gameState.players[valueTargetPlayerID][
@@ -193,6 +207,12 @@ export function getActionValue(
     }
     if (value.Modifier.ModifyMode === "Multiply") {
       amount *= modifierValue;
+      if (value.Modifier.ShouldRound) {
+        amount =
+          amount > 0 && amount < 1
+            ? 1
+            : Math.sign(amount) * Math.round(Math.abs(amount));
+      }
     }
   }
 

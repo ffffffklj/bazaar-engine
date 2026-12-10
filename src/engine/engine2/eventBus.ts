@@ -64,6 +64,13 @@ export interface EventLogEntry {
   step: number;
 }
 
+interface TimedEffect {
+  execute: () => void;
+  targetUuid?: string;
+  owners: string[];
+  notBefore: number;
+}
+
 export class EventBus {
   // Store listeners by event class constructor
   private listeners: Map<
@@ -90,8 +97,108 @@ export class EventBus {
       actions: Array<() => void>;
     }
   >();
+  private timedEffects = new Map<
+    string,
+    {
+      priority: Priority;
+      readyAt: number;
+      actions: TimedEffect[];
+    }
+  >();
+  private pendingCharges = new Map<string, number>();
 
-  enqueueEffect(key: string, priority: Priority, execute: () => void): void {
+  getPendingChargeCount(targetUuid: string): number {
+    return this.pendingCharges.get(targetUuid) ?? 0;
+  }
+
+  enqueueTimedEffect(
+    key: string,
+    priority: Priority,
+    execute: () => void,
+    targetUuid?: string,
+    options: { owners?: string[]; notBefore?: number } = {},
+  ): boolean {
+    this.processTimedEffects();
+    if (targetUuid && this.getPendingChargeCount(targetUuid) >= 8) return false;
+    let group = this.timedEffects.get(key);
+    if (!group) {
+      group = { priority, readyAt: -Infinity, actions: [] };
+      this.timedEffects.set(key, group);
+    }
+    group.actions.push({
+      execute,
+      targetUuid,
+      owners: options.owners ?? [],
+      notBefore: options.notBefore ?? -Infinity,
+    });
+    if (targetUuid) {
+      this.pendingCharges.set(
+        targetUuid,
+        this.getPendingChargeCount(targetUuid) + 1,
+      );
+    }
+    this.consumeTimedEffect(group);
+    return true;
+  }
+
+  private consumeTimedEffect(group: {
+    readyAt: number;
+    actions: TimedEffect[];
+  }): void {
+    if (
+      group.readyAt > this.gameState.tick ||
+      group.actions.length === 0 ||
+      group.actions[0].notBefore > this.gameState.tick
+    )
+      return;
+    const effect = group.actions.shift()!;
+    group.readyAt =
+      this.gameState.tick +
+      resolveCombatRules(this.gameState.combatRules).effectRepeatDelayMs;
+    if (effect.targetUuid) {
+      this.pendingCharges.set(
+        effect.targetUuid,
+        this.getPendingChargeCount(effect.targetUuid) - 1,
+      );
+    }
+    effect.execute();
+  }
+
+  processTimedEffects(): void {
+    const groups = [...this.timedEffects.values()].sort(
+      (first, second) =>
+        priorityOrder[first.priority] - priorityOrder[second.priority],
+    );
+    for (const group of groups) this.consumeTimedEffect(group);
+  }
+
+  cancelCardEffects(uuid: string): void {
+    for (const group of this.timedEffects.values()) {
+      group.actions = group.actions.filter((effect) => {
+        if (effect.targetUuid !== uuid && !effect.owners.includes(uuid))
+          return true;
+        if (effect.targetUuid)
+          this.pendingCharges.set(
+            effect.targetUuid,
+            this.getPendingChargeCount(effect.targetUuid) - 1,
+          );
+        return false;
+      });
+    }
+  }
+
+  enqueueEffect(
+    key: string,
+    priority: Priority,
+    execute: () => void,
+    owners: string[] = [],
+  ): void {
+    if (resolveCombatRules(this.gameState.combatRules).queuedCharges) {
+      this.enqueueTimedEffect(`effect:${key}`, priority, execute, undefined, {
+        owners,
+      });
+      return;
+    }
     this.pendingEffects.push({ key, priority, execute });
   }
 
@@ -384,6 +491,7 @@ function handleGameTick(gameState: GameState): void {
   // Take a snapshot of the current attributes at the start of the tick
   new SnapshotAttributesCommand().execute(gameState);
   const rules = resolveCombatRules(gameState.combatRules);
+  if (rules.queuedCharges) gameState.eventBus.processTimedEffects();
   if (rules.deferredEffects) processCardCooldowns(gameState);
 
   // Process poison and regen on 1000 tick intervals
@@ -694,7 +802,12 @@ function processCard(
     locationID,
     AttributeType.AmmoMax,
   );
-  if (rules.deferredEffects && ammoMax && (ammo ?? 0) <= 0) {
+  if (
+    rules.deferredEffects &&
+    !rules.queuedCharges &&
+    ammoMax &&
+    (ammo ?? 0) <= 0
+  ) {
     new ModifyCardAttributeCommand(locationID, "tick", 0).execute(gameState);
     return true;
   }
@@ -713,6 +826,10 @@ function processCard(
   const updatedTick = currentTick + tickToAdd;
 
   // Check if card should trigger
+  if (rules.queuedCharges) {
+    triggerReadyCard(gameState, locationID);
+    return true;
+  }
   if (updatedTick >= cooldownMax) {
     const ammoMax = getCardAttribute(
       gameState,
@@ -726,7 +843,7 @@ function processCard(
         locationID,
         AttributeType.Multicast,
       );
-      if (multicast) {
+      if (multicast && !rules.deferredEffects) {
         const card = getBoardCardByID(gameState, {
           playerIdx: playerID,
           cardIdx: cardID,
@@ -780,6 +897,37 @@ function processCard(
   }
 
   return true; // Card was processed
+}
+
+export function triggerReadyCard(
+  gameState: GameState,
+  locationID: CardLocationID,
+): void {
+  const card = getBoardCardByID(gameState, locationID);
+  if (
+    card.isDisabled ||
+    (getCardAttribute(gameState, locationID, AttributeType.Freeze) ?? 0) > 0
+  )
+    return;
+  const cooldown = getCardAttribute(
+    gameState,
+    locationID,
+    AttributeType.CooldownMax,
+  );
+  const progress = card.attributeDraft?.tick ?? card.tick;
+  if (!cooldown || progress < cooldown) return;
+  const ammoMax = getCardAttribute(
+    gameState,
+    locationID,
+    AttributeType.AmmoMax,
+  );
+  if (
+    ammoMax &&
+    (getCardAttribute(gameState, locationID, AttributeType.Ammo) ?? 0) <= 0
+  )
+    return;
+  new ModifyCardAttributeCommand(locationID, "tick", 0).execute(gameState);
+  new FireCardCommand(locationID, card.uuid).execute(gameState);
 }
 
 /**

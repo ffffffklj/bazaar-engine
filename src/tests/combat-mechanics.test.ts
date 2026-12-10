@@ -6,6 +6,7 @@ import { Engine2, type GameState } from "../engine/engine2/engine2";
 import { getInitialGameState2 } from "../engine/engine2/engine2Adapter";
 import {
   ApplyAttributeDraftsCommand,
+  DamagePlayerCommand,
   FireCardCommand,
   HealPlayerCommand,
   ModifyPlayerAttributeCommand,
@@ -14,6 +15,7 @@ import {
   SnapshotAttributesCommand,
 } from "../engine/engine2/commands";
 import {
+  CONFIRMED_COMBAT_RULES,
   REFERENCE_COMBAT_RULES,
   resolveCombatRules,
   roundHalfToEven,
@@ -22,6 +24,7 @@ import {
   CardPerformedReloadEvent,
   GameFightStartedEvent,
   PlayerOverhealedEvent,
+  PlayerLifestealHealEvent,
 } from "../engine/engine2/events";
 import { triggerToEvent } from "../engine/engine2/triggerToEvent";
 import { ActionType, Priority, TriggerType } from "../types/cardTypes";
@@ -29,6 +32,79 @@ import { CommandFactory } from "../engine/engine2/CommandFactory";
 
 const catalog = loadCatalog();
 const location = { playerIdx: 0, cardIdx: 0, location: "board" as const };
+
+describe("user-confirmed lifesteal damage basis", () => {
+  test.each([
+    {
+      name: "ordinary hit",
+      damage: 100,
+      shield: 0,
+      enemyHealth: 1000,
+      health: 500,
+      expectedHeal: 100,
+    },
+    {
+      name: "fully shielded hit",
+      damage: 100,
+      shield: 200,
+      enemyHealth: 1000,
+      health: 500,
+      expectedHeal: 100,
+    },
+    {
+      name: "overkill",
+      damage: 100,
+      shield: 0,
+      enemyHealth: 30,
+      health: 500,
+      expectedHeal: 100,
+    },
+    {
+      name: "full health still emits lifesteal",
+      damage: 100,
+      shield: 0,
+      enemyHealth: 1000,
+      health: 1000,
+      expectedHeal: 0,
+    },
+    {
+      name: "resolved critical damage",
+      damage: 200,
+      shield: 0,
+      enemyHealth: 1000,
+      health: 500,
+      expectedHeal: 200,
+    },
+  ])("$name", (scenario) => {
+    const state = getInitialGameState2(catalog.cards, catalog.encounters, [
+      { type: "player", health: 1000, cards: [] },
+      { type: "player", health: 1000, cards: [] },
+    ]);
+    state.combatRules = CONFIRMED_COMBAT_RULES;
+    state.players[0].board = [card("Fang", { Lifesteal: 100 })];
+    state.players[0].Health = scenario.health;
+    state.players[1].Health = scenario.enemyHealth;
+    state.players[1].Shield = scenario.shield;
+    const events: PlayerLifestealHealEvent[] = [];
+    state.eventBus.on(PlayerLifestealHealEvent, (_current, event) =>
+      events.push(event),
+    );
+    new SnapshotAttributesCommand().execute(state);
+    new DamagePlayerCommand([1], scenario.damage, location).execute(state);
+    new ApplyAttributeDraftsCommand().execute(state);
+    expect(state.players[0].Health).toBe(
+      scenario.health + scenario.expectedHeal,
+    );
+    expect(state.players[1].Shield).toBe(
+      Math.max(0, scenario.shield - scenario.damage),
+    );
+    expect(state.players[1].Health).toBe(
+      scenario.enemyHealth - Math.max(0, scenario.damage - scenario.shield),
+    );
+    expect(events).toHaveLength(1);
+    expect(events[0].amount).toBe(scenario.expectedHeal);
+  });
+});
 
 function card(name = "Fang", attributes = {}) {
   const template = catalog.byName.get(name)!;

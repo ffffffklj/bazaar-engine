@@ -1,10 +1,16 @@
-import { Ability, TriggerType } from "@/types/cardTypes";
+import { Ability, SourceType, TriggerType } from "@/types/cardTypes";
 import { CardLocationID, cardLocationIdIsEqual, GameState } from "./engine2";
 import {
+  CardBeforeTransformedEvent,
+  CardDestroyedEvent,
   CardAttributeChangedEvent,
   CardCrittedEvent,
   CardFiredEvent,
   CardItemUsedEvent,
+  CardBeforeItemUsedEvent,
+  CardDisabledEvent,
+  CardRepairedEvent,
+  CardStartedFlyingEvent,
   CardPerformedBurnEvent,
   CardPerformedDestructionEvent,
   CardPerformedFreezeEvent,
@@ -27,7 +33,76 @@ import {
   SingleTargetCardEvent,
   MultipleTargetCardEvent,
 } from "./events";
-import { getTargetCards, getTargetPlayers } from "./targeting";
+import {
+  getBoardCardByID,
+  findCardLocationByUuid,
+  getTargetCards,
+  getTargetPlayers,
+} from "./targeting";
+import { getDestructionReferenceState } from "./destruction";
+
+function transformTriggerCheck(ability: Ability, location: CardLocationID) {
+  return (state: GameState, event: GameEvent): boolean => {
+    if (!(event instanceof CardBeforeTransformedEvent)) return false;
+    const observer = getBoardCardByID(state, location);
+    if (
+      observer.uuid === event.original.uuid ||
+      event.replacementUuids.includes(observer.uuid)
+    )
+      return false;
+    const subjectLocation = event.sourceCardID;
+    const players = state.players.map((player, playerIdx) => {
+      if (playerIdx !== subjectLocation.playerIdx) return player;
+      const cards = [...player[subjectLocation.location]];
+      cards[subjectLocation.cardIdx] = { ...event.original, isDisabled: false };
+      return { ...player, [subjectLocation.location]: cards };
+    });
+    const view = { ...state, players };
+    const subject = ability.Trigger.Subject;
+    if (
+      !subject ||
+      !getTargetCards(view, subject, location, event).some((candidate) =>
+        cardLocationIdIsEqual(candidate, subjectLocation),
+      )
+    )
+      return false;
+    if (!ability.Trigger.Source) return true;
+    return (
+      event.transformedByID !== undefined &&
+      getTargetCards(view, ability.Trigger.Source, location, event).some(
+        (candidate) => cardLocationIdIsEqual(candidate, event.transformedByID!),
+      )
+    );
+  };
+}
+
+function flyingTriggerCheck(ability: Ability, location: CardLocationID) {
+  return (state: GameState, event: GameEvent): boolean => {
+    if (!(event instanceof CardStartedFlyingEvent)) return false;
+    const target = findCardLocationByUuid(
+      state,
+      event.targetCardID,
+      event.targetUuid,
+    );
+    if (!target) return false;
+    const subject = ability.Trigger.Subject ?? {
+      $type: SourceType.TTargetCardSelf,
+      Conditions: null,
+    };
+    if (
+      !getTargetCards(state, subject, location, event).some((candidate) =>
+        cardLocationIdIsEqual(candidate, target),
+      )
+    )
+      return false;
+    return (
+      !ability.Trigger.Source ||
+      getTargetCards(state, ability.Trigger.Source, location, event).some(
+        (candidate) => cardLocationIdIsEqual(candidate, event.sourceCardID),
+      )
+    );
+  };
+}
 
 /**
  * Helper function to check if the event source is a subject of the triggering card,
@@ -137,6 +212,45 @@ export const triggerTypeToTriggerCheck: Record<
     locationID: CardLocationID,
   ) => (gs: GameState, e: GameEvent) => boolean
 > = {
+  [TriggerType.TTriggerOnBeforeCardDestroyed]: (ability, locationID) => {
+    return (state: GameState, event: GameEvent): boolean => {
+      if (!(event instanceof CardDestroyedEvent)) return false;
+      const subjectLocation = findCardLocationByUuid(
+        state,
+        event.targetCardID,
+        event.original.uuid,
+      );
+      if (!subjectLocation) return false;
+      const view = getDestructionReferenceState(state, event);
+      const subject = ability.Trigger.Subject ?? {
+        $type: SourceType.TTargetCardSelf,
+        Conditions: null,
+      };
+      if (
+        !getTargetCards(view, subject, locationID, event).some((candidate) =>
+          cardLocationIdIsEqual(candidate, subjectLocation),
+        )
+      )
+        return false;
+      if (!ability.Trigger.Source) return true;
+      if (!event.destroyedByID || !event.destroyedBy) return false;
+      const sourceLocation = findCardLocationByUuid(
+        state,
+        event.destroyedByID,
+        event.destroyedBy.uuid,
+      );
+      return (
+        sourceLocation !== undefined &&
+        getTargetCards(view, ability.Trigger.Source, locationID, event).some(
+          (candidate) => cardLocationIdIsEqual(candidate, sourceLocation),
+        )
+      );
+    };
+  },
+  [TriggerType.TTriggerOnBeforeCardTransformed]: transformTriggerCheck,
+  [TriggerType.TTriggerOnCardStartedFlying]: flyingTriggerCheck,
+  [TriggerType.TTriggerOnCardStoppedFlying]: flyingTriggerCheck,
+  [TriggerType.TTriggerOnCardTransformed]: transformTriggerCheck,
   [TriggerType.TTriggerOnCardFired]: (ability, locationID) => {
     return (gs: GameState, e: GameEvent): boolean => {
       if (e instanceof CardFiredEvent) {
@@ -148,6 +262,21 @@ export const triggerTypeToTriggerCheck: Record<
   [TriggerType.TTriggerOnFightStarted]: (_ability, _locationID) => {
     return (gs: GameState, e: GameEvent): boolean => {
       return e instanceof GameFightStartedEvent;
+    };
+  },
+  [TriggerType.TTriggerOnBeforeItemUsed]: (ability, locationID) => {
+    return (gs: GameState, event: GameEvent): boolean => {
+      return (
+        event instanceof CardBeforeItemUsedEvent &&
+        checkSubjectAndTargetIfDefined(
+          gs,
+          ability,
+          locationID,
+          event.sourceCardID,
+          event,
+          null,
+        )
+      );
     };
   },
   [TriggerType.TTriggerOnItemUsed]: (ability, locationID) => {
@@ -163,6 +292,34 @@ export const triggerTypeToTriggerCheck: Record<
         );
       }
       return false;
+    };
+  },
+  [TriggerType.TTriggerOnCardDisabled]: (ability, locationID) => {
+    return (gs: GameState, event: GameEvent): boolean => {
+      if (!(event instanceof CardDisabledEvent)) return false;
+      return event.targetCardIDs.some((target) =>
+        checkSubjectAndTargetIfDefined(
+          gs,
+          ability,
+          locationID,
+          target,
+          event,
+          null,
+        ),
+      );
+    };
+  },
+  [TriggerType.TTriggerOnCardRepaired]: (ability, locationID) => {
+    return (gs: GameState, event: GameEvent): boolean => {
+      if (!(event instanceof CardRepairedEvent)) return false;
+      return checkSubjectAndTargetIfDefined(
+        gs,
+        ability,
+        locationID,
+        event.targetCardID,
+        event,
+        null,
+      );
     };
   },
   [TriggerType.TTriggerOnCardCritted]: (ability, locationID) => {
@@ -254,8 +411,17 @@ export const triggerTypeToTriggerCheck: Record<
     return (gs: GameState, e: GameEvent): boolean => {
       if (e instanceof CardPerformedDestructionEvent) {
         return checkSubjectAndTargetIfDefined(
-          gs,
-          ability,
+          getDestructionReferenceState(gs, e),
+          {
+            ...ability,
+            Trigger: {
+              ...ability.Trigger,
+              Subject: ability.Trigger.Subject ?? {
+                $type: SourceType.TTargetCardSelf,
+                Conditions: null,
+              },
+            },
+          },
           locationID,
           e.sourceCardID,
           e,

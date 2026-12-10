@@ -1,6 +1,6 @@
 import { AttributeType } from "@/types/cardTypes";
 import { playerName } from "./commands";
-import { CardLocationID } from "./engine2";
+import { CardLocationID, BoardCard, RunCounterAttribute } from "./engine2";
 
 /**
  * Base Game Event class
@@ -8,6 +8,22 @@ import { CardLocationID } from "./engine2";
 export abstract class GameEvent {
   abstract readonly type: string;
   abstract getDescription(): string;
+}
+
+export class RunCounterChangedEvent extends GameEvent {
+  readonly type = "player:runCounterChanged";
+  constructor(
+    public readonly playerIdx: number,
+    public readonly attribute: RunCounterAttribute,
+    public readonly oldValue: number,
+    public readonly newValue: number,
+  ) {
+    super();
+  }
+
+  getDescription(): string {
+    return `${playerName(this.playerIdx)}'s run counter ${this.attribute}: ${this.oldValue} -> ${this.newValue}`;
+  }
 }
 
 /**
@@ -111,6 +127,26 @@ export class CardFiredEvent extends GameEvent {
   }
 }
 
+export class CardBeforeTransformedEvent extends GameEvent {
+  readonly type: string = "card:beforeTransformed";
+  constructor(
+    public readonly sourceCardID: CardLocationID,
+    public readonly original: BoardCard,
+    public readonly transformedByID: CardLocationID | undefined,
+    public readonly replacementUuids: string[],
+  ) {
+    super();
+  }
+
+  getDescription(): string {
+    return `${playerName(this.sourceCardID.playerIdx)}'s ${this.original.Localization.Title.Text} transforms`;
+  }
+}
+
+export class CardTransformedEvent extends CardBeforeTransformedEvent {
+  readonly type = "card:transformed";
+}
+
 export class CardCrittedEvent extends GameEvent {
   readonly type = "card:critted";
   constructor(public readonly sourceCardID: CardLocationID) {
@@ -122,6 +158,17 @@ export class CardCrittedEvent extends GameEvent {
   }
 }
 
+export class CardBeforeItemUsedEvent extends GameEvent {
+  readonly type = "card:beforeItemUsed";
+  constructor(public readonly sourceCardID: CardLocationID) {
+    super();
+  }
+
+  getDescription(): string {
+    return `${playerName(this.sourceCardID.playerIdx)}'s card ${this.sourceCardID.cardIdx} is about to be used`;
+  }
+}
+
 export class CardItemUsedEvent extends GameEvent {
   readonly type = "card:itemused";
   constructor(public readonly sourceCardID: CardLocationID) {
@@ -130,6 +177,29 @@ export class CardItemUsedEvent extends GameEvent {
 
   getDescription(): string {
     return `${playerName(this.sourceCardID.playerIdx)}'s card ${this.sourceCardID.cardIdx} was used`;
+  }
+}
+
+export class CardStartedFlyingEvent extends SingleTargetCardEvent {
+  readonly type: string = "card:startedFlying";
+  constructor(
+    public readonly sourceCardID: CardLocationID,
+    targetCardID: CardLocationID,
+    public readonly targetUuid: string,
+  ) {
+    super(targetCardID);
+  }
+
+  getDescription(): string {
+    return `${playerName(this.targetCardID.playerIdx)}'s card ${this.targetCardID.cardIdx} started Flying`;
+  }
+}
+
+export class CardStoppedFlyingEvent extends CardStartedFlyingEvent {
+  readonly type = "card:stoppedFlying";
+
+  getDescription(): string {
+    return `${playerName(this.targetCardID.playerIdx)}'s card ${this.targetCardID.cardIdx} stopped Flying`;
   }
 }
 
@@ -370,11 +440,29 @@ export class CardPerformedBurnEvent extends MultipleTargetPlayerEvent {
   }
 }
 
+export class CardDestroyedEvent extends SingleTargetCardEvent {
+  readonly type = "card:destroyed";
+  constructor(
+    targetCardID: CardLocationID,
+    public readonly original: BoardCard,
+    public readonly destroyedByID?: CardLocationID,
+    public readonly destroyedBy?: BoardCard,
+  ) {
+    super(targetCardID);
+  }
+
+  getDescription(): string {
+    return `${playerName(this.targetCardID.playerIdx)}'s card ${this.targetCardID.cardIdx} (${this.original.Localization.Title.Text}) was destroyed`;
+  }
+}
+
 export class CardPerformedDestructionEvent extends MultipleTargetCardEvent {
   readonly type = "card:performedDestruction";
   constructor(
     public readonly sourceCardID: CardLocationID,
     destroyedCardIDs: CardLocationID[],
+    public readonly source?: BoardCard,
+    public readonly destroyedCards: BoardCard[] = [],
   ) {
     super(destroyedCardIDs);
   }
@@ -441,6 +529,8 @@ export class CardPerformedChargeEvent extends MultipleTargetCardEvent {
     public readonly sourceCardID: CardLocationID,
     chargedCardIDs: CardLocationID[],
     public readonly amount: number,
+    public readonly sourceUuid?: string,
+    public readonly targetUuids?: string[],
   ) {
     super(chargedCardIDs);
   }
@@ -548,5 +638,17 @@ export class CardDisabledEvent extends MultipleTargetCardEvent {
     }
 
     return `${this.targetCardIDs.length} cards were disabled`;
+  }
+}
+
+export class CardRepairedEvent extends SingleTargetCardEvent {
+  readonly type = "card:repaired";
+
+  constructor(targetCardID: CardLocationID) {
+    super(targetCardID);
+  }
+
+  getDescription(): string {
+    return `${playerName(this.targetCardID.playerIdx)}'s card ${this.targetCardID.cardIdx} was repaired`;
   }
 }

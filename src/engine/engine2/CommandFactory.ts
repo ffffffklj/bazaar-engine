@@ -22,6 +22,9 @@ import {
   ModifyCardAttributeCommand,
   RemoveCardCommand,
   AddCardCommand,
+  TransformCardCommand,
+  ChangeFlyingCommand,
+  RepairCardCommand,
 } from "./commands";
 import { PlayerAttributeNumber } from "./engine2";
 import { GameState, CardLocationID } from "./engine2";
@@ -73,6 +76,28 @@ function calculateCritical(
   return { amount, hasCritted };
 }
 
+function createFlyingCommand(
+  mode: "start" | "stop" | "toggle",
+  action: AbilityAction,
+  sourceCardID: CardLocationID,
+  gameState: GameState,
+  event: GameEvent,
+): Command | null {
+  if (!action.Target) throw new Error("Flying action requires Target");
+  const targets = getTargetCards(gameState, action.Target, sourceCardID, event);
+  const count = action.TargetCount
+    ? getActionValue(gameState, action.TargetCount, sourceCardID, event)
+    : (getCardAttribute(gameState, sourceCardID, AttributeType.FlyingTargets) ??
+      targets.length);
+  if (!Number.isSafeInteger(count) || count < 0)
+    throw new Error("Flying target count must be a non-negative integer");
+  if (action.Duration && action.Duration.DurationType !== "UntilEndOfCombat")
+    throw new Error("Only combat-lifetime Flying actions are supported");
+  return targets.length && count
+    ? new ChangeFlyingCommand(sourceCardID, targets.slice(0, count), mode)
+    : null;
+}
+
 const actionTypeToCommandCreation: Record<
   ActionType,
   (
@@ -80,8 +105,88 @@ const actionTypeToCommandCreation: Record<
     sourceCardID: CardLocationID,
     gameState: GameState,
     event: GameEvent,
+    channel?: string,
   ) => Command | null
 > = {
+  [ActionType.TActionCardFlyingStart]: (action, source, state, event) =>
+    createFlyingCommand("start", action, source, state, event),
+  [ActionType.TActionCardFlyingStop]: (action, source, state, event) =>
+    createFlyingCommand("stop", action, source, state, event),
+  [ActionType.TActionCardFlyingToggle]: (action, source, state, event) =>
+    createFlyingCommand("toggle", action, source, state, event),
+  [ActionType.TActionCardTransform]: (
+    action,
+    sourceCardID,
+    gameState,
+    event,
+    channel,
+  ) => {
+    if (!action.Target || !action.SpawnContext)
+      throw new Error("Transform requires Target and SpawnContext");
+    if (action.Abilities && Object.keys(action.Abilities).length)
+      throw new Error("Transform with additional Abilities is not supported");
+    if (action.Duration && action.Duration.DurationType !== "UntilEndOfCombat")
+      throw new Error("Only combat-lifetime transformations are supported");
+    const targets = getTargetCards(
+      gameState,
+      action.Target,
+      sourceCardID,
+      event,
+    );
+    const targetCount = action.TargetCount
+      ? getActionValue(gameState, action.TargetCount, sourceCardID, event)
+      : (getCardAttribute(
+          gameState,
+          sourceCardID,
+          AttributeType.TransformTargets,
+        ) ?? targets.length);
+    const selected = targets.slice(0, targetCount);
+    if (!Number.isSafeInteger(targetCount) || targetCount < 0)
+      throw new Error("Transform target count must be a non-negative integer");
+    if (selected.length === 0) return null;
+    const source = getBoardCardByID(gameState, sourceCardID);
+    const key = `${source.card.Id}:${channel ?? "direct"}`;
+    const configuredChoices = gameState.transformChoices?.[key];
+    const choices = configuredChoices && structuredClone(configuredChoices);
+    if (!choices)
+      throw new Error(
+        `Transform spawn context is incomplete; supply transformChoices[${key}] with explicit template IDs and tiers`,
+      );
+    const count = getActionValue(
+      gameState,
+      action.SpawnContext.Limit,
+      sourceCardID,
+      event,
+    );
+    if (!Number.isSafeInteger(count) || count < 1)
+      throw new Error("Transform spawn count must be a positive integer");
+    if (choices.length !== count)
+      throw new Error(
+        `Transform expects ${count} generated cards, got ${choices.length}`,
+      );
+    const targetsByUuid = selected.map((location) => ({
+      location: { ...location },
+      uuid: getBoardCardByID(gameState, location).uuid,
+    }));
+    return {
+      execute(state) {
+        for (const target of targetsByUuid) {
+          const cardIdx = state.players[target.location.playerIdx][
+            target.location.location
+          ].findIndex((card) => card.uuid === target.uuid);
+          if (cardIdx < 0) continue;
+          new TransformCardCommand(
+            { ...target.location, cardIdx },
+            choices,
+            undefined,
+            sourceCardID,
+          ).execute(state);
+        }
+      },
+      toLogString: () =>
+        `Transform ${selected.length} item(s), ${choices.length} result(s) per item`,
+    };
+  },
   [ActionType.TActionPlayerDamage]: (
     action,
     sourceCardID,
@@ -524,7 +629,11 @@ const actionTypeToCommandCreation: Record<
       event,
     );
     for (const targetCard of targetCards) {
-      commands.addCommand(new FireCardCommand(targetCard));
+      const card =
+        gameState.players[targetCard.playerIdx][targetCard.location][
+          targetCard.cardIdx
+        ];
+      commands.addCommand(new FireCardCommand(targetCard, card.uuid, true));
     }
     return commands;
   },
@@ -596,7 +705,7 @@ const actionTypeToCommandCreation: Record<
         : targetCards.slice(0, targetCount);
 
     if (targetsToApply.length > 0) {
-      commands.addCommand(new DisableCardCommand(targetsToApply));
+      commands.addCommand(new DisableCardCommand(targetsToApply, sourceCardID));
     }
 
     return commands;
@@ -735,7 +844,13 @@ const actionTypeToCommandCreation: Record<
 
     return commands;
   },
-  [ActionType.TActionCardCharge]: (action, sourceCardID, gameState, event) => {
+  [ActionType.TActionCardCharge]: (
+    action,
+    sourceCardID,
+    gameState,
+    event,
+    channel,
+  ) => {
     const commands = new CommandList();
     const chargeAmount = getCardAttribute(
       gameState,
@@ -757,6 +872,22 @@ const actionTypeToCommandCreation: Record<
       action.Target,
       sourceCardID,
       event,
+    ).filter(
+      (targetCard) =>
+        (getCardAttribute(gameState, targetCard, AttributeType.CooldownMax) ??
+          0) > 0,
+    );
+    const emptyAmmoPriority = (targetCard: CardLocationID) => {
+      const ammoMax = getCardAttribute(
+        gameState,
+        targetCard,
+        AttributeType.AmmoMax,
+      );
+      const ammo = getCardAttribute(gameState, targetCard, AttributeType.Ammo);
+      return ammoMax && (ammo ?? 0) <= 0 ? 1 : 0;
+    };
+    targetCards.sort(
+      (first, second) => emptyAmmoPriority(first) - emptyAmmoPriority(second),
     );
 
     if (chargeAmount === undefined) {
@@ -770,7 +901,12 @@ const actionTypeToCommandCreation: Record<
 
     if (targetsToApply.length > 0) {
       commands.addCommand(
-        new ChargeCardCommand(sourceCardID, targetsToApply, chargeAmount),
+        new ChargeCardCommand(
+          sourceCardID,
+          targetsToApply,
+          chargeAmount,
+          channel,
+        ),
       );
     }
 
@@ -1054,6 +1190,24 @@ const actionTypeToCommandCreation: Record<
 
     return commands;
   },
+  [ActionType.TActionCardRepair]: (action, sourceCardID, gameState, event) => {
+    if (!action.Target) throw new Error("Target is required for repair action");
+    const targets = getTargetCards(
+      gameState,
+      action.Target,
+      sourceCardID,
+      event,
+    ).filter((target) => getBoardCardByID(gameState, target)?.isDisabled);
+    const targetCount = action.TargetCount
+      ? Math.max(
+          0,
+          Math.trunc(
+            getActionValue(gameState, action.TargetCount, sourceCardID, event),
+          ),
+        )
+      : targets.length;
+    return new RepairCardCommand(targets.slice(0, targetCount));
+  },
   [ActionType.TActionCardAddTagsBySource]: function (
     _action: AbilityAction,
     _sourceCardID: CardLocationID,
@@ -1163,6 +1317,7 @@ export class CommandFactory {
     sourceCardID: CardLocationID,
     gameState: GameState,
     event: GameEvent,
+    channel?: string,
   ): Command | null {
     if (
       resolveCombatRules(gameState.combatRules).strict &&
@@ -1182,6 +1337,6 @@ export class CommandFactory {
         `No command creation function found for action type ${action.$type}`,
       );
     }
-    return commandCreation(action, sourceCardID, gameState, event);
+    return commandCreation(action, sourceCardID, gameState, event, channel);
   }
 }
